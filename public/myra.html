@@ -3,806 +3,1230 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Myra ERP Case Study · Dikshya</title>
-<meta name="description" content="Case study: Myra a cloud-based ERP platform digitizing Nepal's savings and credit cooperatives. UI/UX by Dikshya."/>
+<title>Myra ERP · Cooperative platform | Case study · Dikshya</title>
+<meta name="description" content="Case study: Myra ERP, the cloud platform for Nepal's savings and credit cooperatives. HRM, FAM and the Myra Me employee app designed end to end in four months, with an 18-person team."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet"/>
 <style>
+/* ============================================================
+   Myra ERP case study · design tokens + component system
+   Narrative structure: 00 intro · 01 problem · 02 research
+   03 ideation · 04 design · 05 outcomes
+   ============================================================ */
+
+/* ---- tokens ---- */
 :root{
- --bg:#f3f2ea;--bg2:#eae8dd;--bg3:#e3e0d3;--bg4:#d9d6c8;
- --orange:#4d640a;--orange2:#4a5c14;
- --green:#1a6b3c;--green2:#22a85a;--green-light:rgba(26,107,60,.15);
- --white:#2c2c2c;--gray:#535353;--gray2:#8a8f7c;--gray3:#a39f8f;
- --success:#22c55e;--border:rgba(65,86,0,.18);--border2:rgba(65,86,0,.3);
- --ease:cubic-bezier(.16,1,.3,1);--dur-fast:180ms;--dur-mid:320ms;--dur-slow:700ms;
+  --paper:#f3f2ea;
+  --paper-2:#eae8dd;
+  --paper-3:#e3e0d3;
+  --forest:#1e2605;
+
+  --ink:#2c2c2c;
+  --ink-2:#3a3d34;
+  --ink-3:#4f5145;
+  --ink-4:#5e6152;
+
+  --line:rgba(65,86,0,.16);
+  --line-2:rgba(65,86,0,.26);
+
+  --accent:#4d640a;
+  --accent-ink:#3d4d06;
+  --teal:#0d6b5e;
+  --clay:#8a4526;
+
+  --container:1160px;
+  --gutter:clamp(20px,3.6vw,32px);
+  --col-gap:24px;
+  --sec-y:clamp(72px,7.2vw,104px);
+
+  --r:8px;
+  --r-lg:12px;
+  --shadow:0 18px 44px -28px rgba(35,46,5,.5);
+
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
 }
+
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'DM Sans',sans-serif;background-color:var(--bg);background-image:linear-gradient(to right,rgba(65,86,0,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(65,86,0,.07) 1px,transparent 1px);background-size:96px 96px;color:var(--white);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-.skip-link{position:fixed;top:-100px;left:16px;z-index:10000;background:var(--orange);color:#fff;padding:10px 18px;border-radius:2px;font-size:11px;text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:top .2s}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.6;
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(to right,rgba(65,86,0,.055) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(65,86,0,.055) 1px,transparent 1px);
+  background-size:96px 96px;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.skip-link{
+  position:fixed;top:-100px;left:16px;z-index:999;background:var(--accent);color:#fff;
+  padding:10px 18px;border-radius:2px;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;text-decoration:none;transition:top .2s;
+}
 .skip-link:focus{top:16px}
-:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:2px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#progress{position:fixed;top:60px;left:0;height:2px;width:0;background:var(--accent);z-index:99;transition:width .1s linear}
 
-#progress{position:fixed;top:60px;left:0;height:2px;background:var(--green2);z-index:99;width:0%;transition:width .1s linear}
-
-/* NAV */
-/* ============================================================
-  HERO
-  ============================================================ */
-@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-.cs-hero{display:flex;flex-direction:column;justify-content:flex-end;padding:80px 48px 80px;position:relative;overflow:hidden}
-.cs-hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#56671a 0%,#41500b 50%,#1f2b0b 100%);z-index:0}
-.cs-hero-grid{position:absolute;inset:0;z-index:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent)}
-.cs-hero-glow{position:absolute;top:-60px;left:-80px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(26,107,60,.07) 0%,transparent 65%);pointer-events:none;animation:glow 9s ease-in-out infinite alternate;z-index:0}
-@keyframes glow{from{transform:scale(1)}to{transform:scale(1.3) translate(30px,20px)}}
-.cs-hero-content{position:relative;z-index:1;max-width:1200px;margin:0 auto;width:100%}
-.cs-hero-content::before{content:"";position:absolute;right:-20px;top:50%;transform:translateY(-50%);width:380px;height:340px;background:radial-gradient(circle at 70% 30%,rgba(34,168,90,.06) 0%,transparent 50%),radial-gradient(circle at 40% 70%,rgba(34,168,90,.04) 0%,transparent 50%);border-radius:50%;pointer-events:none;z-index:-1}
-
-
-
-.cs-hero-meta{display:flex;align-items:center;gap:12px;margin-bottom:24px;opacity:0;animation:fadeUp .6s var(--ease) forwards 200ms;flex-wrap:wrap}
-.cs-chip{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--white);border:1px solid rgba(255,255,255,.2);padding:5px 14px;border-radius:100px}
-.cs-chip.green{background:var(--green-light);border-color:rgba(26,107,60,.5);color:var(--green2)}
-.visit-hero-link{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--green2);text-decoration:none;display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border:1.5px solid rgba(34,168,90,.35);border-radius:4px;background:rgba(34,168,90,.07);transition:background var(--dur-fast),color var(--dur-fast),border-color var(--dur-fast),transform var(--dur-fast);font-family:'DM Sans',sans-serif;font-weight:500}
-.visit-hero-link:hover{background:rgba(34,168,90,.15);border-color:var(--green2);color:var(--green2);transform:translateY(-1px)}
-.visit-hero-link svg{width:15px;height:15px;transition:transform var(--dur-mid) var(--ease)}
-.visit-hero-link:hover svg{transform:translateX(4px)}
-
-.cs-hero h1{font-family:'Playfair Display',Georgia,serif;font-style:normal;font-weight:400;font-size:clamp(44px,7vw,100px);letter-spacing:-1px;line-height:.92;color:var(--white);margin-bottom:28px;opacity:0;animation:fadeUp .8s var(--ease) forwards 300ms}
-.cs-hero h1 em{font-style:normal;color:var(--green2)}
-
-.cs-hero-tagline{font-size:18px;color:#62665a;font-weight:300;max-width:580px;line-height:1.75;margin-bottom:48px;opacity:0;animation:fadeUp .6s var(--ease) forwards 450ms}
-
-.cs-quick-stats{display:flex;gap:0;width:fit-content;flex-wrap:wrap;opacity:0;animation:fadeUp .6s var(--ease) forwards 550ms}
-.cs-stat{padding:16px 32px;border-right:1px solid var(--border)}
-.cs-stat:last-child{border-right:none}
-.cs-stat-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);display:block;margin-bottom:4px}
-.cs-stat-val{font-size:15px;color:var(--white);font-weight:400}
-
-.cs-hero-art{position:absolute;right:-12px;top:110px;z-index:2;pointer-events:none;opacity:0;animation:fadeUp 1s var(--ease) forwards 800ms}.cs-hero-art svg{width:clamp(260px,32vw,420px);height:auto;display:block;filter:drop-shadow(0 0 60px rgba(0,0,0,.5)) contrast(1.6) saturate(2)}
-@media(max-width:900px){.cs-hero-art{display:none}}
-.cs-scroll-cue{position:absolute;bottom:32px;right:48px;z-index:1;display:flex;align-items:center;gap:10px;opacity:0;animation:fadeUp .6s var(--ease) forwards 700ms}
-.cs-scroll-cue span{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2)}
-.cs-scroll-btn{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gray2);animation:bob 2.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
-
-/* ============================================================
-  HERO IMAGE
-  ============================================================ */
-.cs-hero-image{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:64px 48px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.cs-hero-image::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(26,107,60,.05) 0%,transparent 70%)}
-.screen-wrap{width:90%;max-width:920px;border-radius:10px;overflow:hidden;transition:transform .6s var(--ease);position:relative;z-index:1}
-.cs-hero-image:hover .screen-wrap{transform:translateY(-8px)}
-
-/* SECTIONS */
-.cs-section{padding:96px 48px;border-bottom:1px solid var(--border)}
-.cs-section.dark{background:var(--bg2)}
-.cs-section.darker{background:#0b0b0b}
-.cs-inner{max-width:1200px;margin:0 auto}
-.section-kicker{display:block;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#14603a;margin-bottom:16px}
-.section-kicker.orange{color:var(--orange)}
-.section-num{display:block;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gray2);margin-bottom:6px}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
-.two-col-wide{display:grid;grid-template-columns:300px 1fr;gap:80px;align-items:start}
-.cs-h2{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,5vw,64px);letter-spacing:-1px;line-height:.95;color:var(--white);margin-bottom:16px}
-.cs-body{font-size:16px;color:#44473d;font-weight:300;line-height:1.85;max-width:60ch}
-.cs-body strong{color:var(--white);font-weight:400}
-.cs-body+.cs-body{margin-top:14px}
-.highlight-box{background:var(--bg3);border-left:3px solid var(--green2);padding:22px 26px;border-radius:0 4px 4px 0;margin-top:20px}
-.highlight-box p{font-size:15px;color:#3f4239;line-height:1.75;font-weight:300}
-.highlight-box strong{color:var(--white);font-weight:400}
-
-/* THREE MODULES SHOWCASE */
-.modules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:48px}
-.module-card{
- background:var(--bg);padding:40px 32px;
- opacity:0;transform:translateY(20px);
- transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease),background var(--dur-mid);
+/* ---- layout: one container, one 12-column grid ---- */
+.wrap{
+  width:100%;
+  max-width:var(--container);
+  margin-inline:auto;
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);
+  align-items:start;
 }
-.module-card.revealed{opacity:1;transform:translateY(0)}
-.module-card:hover{background:var(--bg2)}
-.module-card:nth-child(1){transition-delay:0ms}
-.module-card:nth-child(2){transition-delay:80ms}
-.module-card:nth-child(3){transition-delay:160ms}
-.module-icon{width:48px;height:48px;border-radius:10px;background:var(--green-light);border:1px solid rgba(26,107,60,.3);display:flex;align-items:center;justify-content:center;margin-bottom:20px;color:var(--green2)}
-.module-icon svg{width:22px;height:22px}
-.module-num{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;color:var(--green2);margin-bottom:10px;display:block}
-.module-card h3{font-size:20px;font-weight:500;color:var(--white);margin-bottom:12px}
-.module-card p{font-size:14px;color:var(--gray);line-height:1.75;margin-bottom:16px}
-.module-features{display:flex;flex-direction:column;gap:7px}
-.mf-item{display:flex;align-items:center;gap:8px;font-size:13px;color:#666a5e}
-.mf-item::before{content:'';width:4px;height:4px;background:var(--green2);border-radius:50%;flex-shrink:0;opacity:.7}
+.wrap > *{grid-column:1/-1;min-width:0}
 
-/* RESEARCH */
-.research-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:48px}
-.research-card{background:var(--bg2);padding:32px 26px;opacity:0;transform:translateY(16px);transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease)}
-.research-card.revealed{opacity:1;transform:translateY(0)}
-.research-card:nth-child(1){transition-delay:0ms}
-.research-card:nth-child(2){transition-delay:80ms}
-.research-card:nth-child(3){transition-delay:160ms}
-.research-icon{margin-bottom:14px;color:var(--green2)}
-.research-icon svg{width:24px;height:24px}
-.research-card h4{font-size:15px;font-weight:500;color:var(--white);margin-bottom:8px}
-.research-card p{font-size:14px;color:var(--gray);line-height:1.7}
+.sec{padding:var(--sec-y) var(--gutter)}
+.sec--paper{background:var(--paper)}
+.sec--beige{background:var(--paper-2);border-block:1px solid var(--line)}
+.sec--forest{background:var(--forest);color:var(--paper)}
 
-/* PAIN POINTS */
-.pain-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:48px}
-.pain-item{background:var(--bg);opacity:0;transform:translateY(20px);transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);display:flex;flex-direction:column;height:100%}
-.pain-item.revealed{opacity:1;transform:translateY(0)}
-.pain-item:nth-child(1){transition-delay:0ms}
-.pain-item:nth-child(2){transition-delay:80ms}
-.pain-item:nth-child(3){transition-delay:160ms}
-.pain-item:nth-child(4){transition-delay:240ms}
-.pain-top{padding:36px 28px 28px;background:var(--bg2);border-bottom:1px solid var(--border);flex:1}
-.pain-num{font-family:'DM Sans',sans-serif;font-size:64px;color:rgba(26,107,60,.2);line-height:1;margin-bottom:12px}
-.pain-top h4{font-size:15px;font-weight:400;color:var(--white);line-height:1.4}
-.arrow-down{display:flex;align-items:center;justify-content:center;padding:12px;color:var(--gray2)}
-.pain-solution{padding:22px 26px;background:var(--green);flex:1;display:flex;flex-direction:column;justify-content:center}
-.pain-solution .sol-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:10px;display:block}
-.pain-solution p{font-size:13px;color:rgba(255,255,255,.8);line-height:1.6}
-.pain-solution strong{color:#fff}
+/* ---- type scale ---- */
+.eyebrow{
+  display:block;
+  font-size:11.5px;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:18px;
+}
+.eyebrow--muted{color:var(--ink-4)}
+.sec--forest .eyebrow{color:#d5deb4}
 
-/* PROTOTYPING */
-.proto-note{background:var(--bg3);padding:20px 24px;border-radius:4px;margin-bottom:32px;display:flex;gap:12px;align-items:flex-start}
-.proto-note svg{color:var(--green2);flex-shrink:0;margin-top:2px}
-.proto-note p{font-size:14px;color:var(--gray);line-height:1.65}
-.proto-flows{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}
-.flow-card{background:var(--bg4);border-radius:4px;padding:10px;opacity:0;transform:scale(.95);transition:opacity .5s var(--ease),transform .5s var(--ease)}
-.flow-card.revealed{opacity:1;transform:scale(1)}
-.flow-card:nth-child(n){transition-delay:calc(var(--i,0)*50ms)}
-.flow-screen{height:52px;background:rgba(255,255,255,.04);border-radius:3px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.06)}
-.flow-label{font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--gray2);text-align:center;margin-top:4px}
+.h2{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(32px,3.6vw,46px);
+  line-height:1.07;
+  letter-spacing:-.018em;
+  color:var(--ink);
+}
+.sec--forest .h2{color:var(--paper)}
 
-/* DECISION TABLE */
-.decision-list{display:flex;flex-direction:column;gap:1px;background:var(--border);margin-top:48px}
-.decision-item{display:grid;grid-template-columns:1fr 24px 1fr;background:var(--bg);opacity:0;transform:translateY(12px);transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease)}
-.decision-item.revealed{opacity:1;transform:translateY(0)}
-.decision-item:nth-child(1){transition-delay:0ms}
-.decision-item:nth-child(2){transition-delay:80ms}
-.decision-item:nth-child(3){transition-delay:160ms}
-.decision-item:nth-child(4){transition-delay:240ms}
-.decision-before,.decision-after{padding:24px 28px}
-.decision-before{background:var(--bg2);border-right:1px solid var(--border)}
-.decision-arrow-col{display:flex;align-items:center;justify-content:center;color:var(--green2);font-size:16px}
-.dec-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);margin-bottom:8px;display:block}
-.dec-label.after{color:var(--green2)}
-.decision-before h4,.decision-after h4{font-size:15px;font-weight:400;color:var(--white);margin-bottom:6px}
-.decision-before p,.decision-after p{font-size:13px;color:var(--gray);line-height:1.6}
-.decision-after p{color:#3a3d34}
+.h3{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(21px,2.1vw,27px);
+  line-height:1.2;
+  letter-spacing:-.012em;
+  color:var(--ink);
+}
+.sec--forest .h3{color:var(--paper)}
 
-/* FINAL DESIGN SHOWCASE */
-.final-design-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:40px}
-.final-design-item{border-radius:8px;overflow:hidden}
-.final-design-img{width:100%;display:block;border-radius:10px;transition:box-shadow .4s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1)}
-.final-design-img:hover{transform:translateY(-4px)}
+.lede{font-size:17px;line-height:1.7;color:var(--ink-2)}
+.body{font-size:16px;line-height:1.72;color:var(--ink-2)}
+.body + .body{margin-top:16px}
+.body strong{font-weight:600;color:var(--ink)}
+.small{font-size:14px;line-height:1.68;color:var(--ink-3)}
+.meta{font-size:11px;letter-spacing:.13em;text-transform:uppercase;line-height:1.5;color:var(--ink-4)}
+.sec--forest .body,.sec--forest .lede{color:rgba(246,244,234,.84)}
+.sec--forest .body strong{color:var(--paper)}
+.sec--forest .small,.sec--forest .meta{color:rgba(246,244,234,.66)}
 
+/* section head: heading left, lede right */
+.head{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);
+  row-gap:20px;
+  align-items:start;
+  margin-bottom:clamp(32px,3.2vw,44px);
+}
+.head .eyebrow{grid-column:1/-1;margin-bottom:0}
+.head .h2{grid-column:1/span 6}
+.head .lede{grid-column:7/span 6;max-width:46ch}
+.head--stack .h2,.head--stack .lede{grid-column:1/-1}
+.head--stack .lede{max-width:62ch}
 
-/* METRICS */
-.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:48px}
-.metric-item{background:var(--bg);padding:40px 28px;text-align:center;opacity:0;transform:translateY(16px);transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease)}
-.metric-item.revealed{opacity:1;transform:translateY(0)}
-.metric-item:nth-child(1){transition-delay:0ms}
-.metric-item:nth-child(2){transition-delay:80ms}
-.metric-item:nth-child(3){transition-delay:160ms}
-.metric-item:nth-child(4){transition-delay:240ms}
-.metric-num{font-family:'DM Sans',sans-serif;font-size:56px;letter-spacing:2px;color:var(--white);line-height:1;margin-bottom:8px;display:block}
-.metric-num span{color:var(--green2)}
-.metric-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray)}
+/* ---- hero ---- */
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(36px,4.6vw,60px) var(--gutter) clamp(112px,12vw,168px);
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#56671a 0%,#41500b 52%,#232e05 100%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 85% 80% at 50% 45%,#000,transparent);
+}
+.hero .wrap{position:relative;z-index:1}
 
-/* REFLECTION */
-.reflection-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:48px}
-.reflection-card{background:var(--bg2);padding:36px 32px;opacity:0;transform:translateY(16px);transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease)}
-.reflection-card.revealed{opacity:1;transform:translateY(0)}
-.reflection-card:nth-child(1){transition-delay:0ms}
-.reflection-card:nth-child(2){transition-delay:80ms}
-.reflection-card:nth-child(3){transition-delay:160ms}
-.reflection-card:nth-child(4){transition-delay:240ms}
-.reflection-card h4{font-size:17px;font-weight:500;color:var(--white);margin-bottom:10px}
-.reflection-card p{font-size:14px;color:var(--gray);line-height:1.75}
-
-/* NEXT + CTA + FOOTER */
-.next-project{padding:80px 48px;border-top:1px solid var(--border);background:var(--bg2)}
-.next-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:32px}
-.next-label{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);display:block;margin-bottom:12px}
-.next-title{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,5vw,64px);letter-spacing:-1px;color:var(--white);line-height:.95}
-.next-cta{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--orange);text-decoration:none;white-space:nowrap;border:1px solid var(--orange);padding:14px 28px;border-radius:2px;transition:background var(--dur-fast),color var(--dur-fast);min-height:44px;flex-shrink:0}
-.next-cta:hover{background:var(--orange);color:#fff}
-.cta-section{padding:96px 48px;text-align:center;position:relative;overflow:hidden;background:var(--bg)}
-.cta-section::before{content:'MYRA';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Playfair Display',Georgia,serif;font-size:clamp(80px,18vw,280px);color:rgba(26,107,60,.04);letter-spacing:14px;pointer-events:none;white-space:nowrap}
-.cta-section h2{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,5vw,64px);letter-spacing:-1px;color:var(--white);margin-bottom:12px;line-height:.95}
-.cta-section>p{font-size:16px;color:var(--gray);font-weight:300;margin-bottom:40px}
-.cta-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.btn-primary{font-size:11px;letter-spacing:2px;text-transform:uppercase;background:var(--orange);color:#fff;padding:13px 28px;border-radius:2px;text-decoration:none;transition:background var(--dur-fast);display:inline-flex;align-items:center;min-height:44px}
-.btn-primary:hover{background:var(--orange2)}
-.btn-outline{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--white);border:1px solid rgba(255,255,255,.2);padding:13px 28px;border-radius:2px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;transition:border-color var(--dur-fast)}
-.btn-outline:hover{border-color:rgba(255,255,255,.6)}
-.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);padding:14px 22px;border-radius:2px;font-size:13px;color:var(--white);z-index:200;display:flex;align-items:center;gap:10px;transition:transform var(--dur-mid) var(--ease),opacity var(--dur-mid);opacity:0;pointer-events:none}
-.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-.toast-dot{width:7px;height:7px;background:var(--success);border-radius:50%;flex-shrink:0}
-footer{padding:24px 48px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
-.footer-logo{font-family:'DM Sans',sans-serif;font-size:15px;letter-spacing:3px;color:var(--gray2);text-decoration:none;transition:color var(--dur-fast)}
-.footer-logo:hover{color:var(--white)}
-footer p{font-size:12px;color:var(--gray2)}
-
-/* Hide nav, cursor, footer when embedded in portfolio */
-/* DUAL IMPACT */
-.impact-split{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:48px}
-.impact-col{background:var(--bg2);padding:32px 30px}
-.impact-col-label{font-family:'DM Sans',sans-serif;font-size:13px;letter-spacing:.5px;text-transform:uppercase;font-weight:600;margin-bottom:20px;display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--border)}
-.impact-col-label.user{color:var(--green2)}
-.impact-col-label.business{color:var(--orange)}
-.impact-col-label svg{width:16px;height:16px;flex-shrink:0}
-.impact-item{display:flex;flex-direction:column;gap:4px;padding-top:14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.05)}
-.impact-item:last-child{border-bottom:none;padding-bottom:0}
-.impact-item::before{display:none}
-.impact-item strong{font-size:13px;color:var(--white);font-weight:500;display:flex;align-items:center;gap:7px}
-.impact-item strong::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
-.impact-col.user .impact-item strong::before{background:var(--green2)}
-.impact-col.business .impact-item strong::before{background:var(--orange)}
-.impact-col .impact-item{font-size:13px;color:#62665a;line-height:1.65}
-@media(max-width:900px){.impact-split{grid-template-columns:1fr;gap:1px}}
-/* MY CONTRIBUTION */
-.my-role-section{
-  padding:80px 48px;border-bottom:1px solid var(--border);background:var(--bg);
- }
- .my-role-grid{
-  display:grid;grid-template-columns:1fr 1fr;gap:1px;
-  background:var(--border);margin-top:40px;
- }
- .my-role-col{background:var(--bg2);padding:36px 32px}
- .my-role-col h4{
-  font-size:11px;font-family:'DM Sans',sans-serif;letter-spacing:2.5px;
-  text-transform:uppercase;margin-bottom:24px;padding-bottom:14px;
-  border-bottom:1px solid var(--border);
- }
- .my-role-col h4.owned{color:var(--green2)}
- .my-role-col h4.team{color:var(--gray2)}
- .role-list{display:flex;flex-direction:column;gap:20px}
- .role-item{
-  display:flex;flex-direction:column;gap:5px;
-  padding-bottom:20px;border-bottom:1px solid var(--border);
- }
- .role-item:last-child{border-bottom:none;padding-bottom:0}
- .role-item-title{
-  font-size:14px;font-weight:500;color:var(--white);
+.crumbs{
+  grid-column:1/-1;
   display:flex;align-items:center;gap:8px;
- }
- .role-item-title::before{
-  content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0;
- }
- .my-role-col.owned .role-item-title::before{background:var(--green2)}
- .my-role-col.team .role-item-title::before{background:var(--gray2)}
- .role-item-desc{
-  font-size:13px;color:#666a5e;line-height:1.7;
-  padding-left:14px;
- }
- .tools-strip{
-  margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;
-  padding-top:20px;border-top:1px solid var(--border);
- }
- .tool-tag{
-  font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:1px;
-  color:var(--gray);border:1px solid var(--border);padding:5px 12px;
-  border-radius:2px;
- }
- @media(max-width:900px){
-  .my-role-section{padding:56px 24px}
-  .my-role-grid{grid-template-columns:1fr}
- }
- .embed-view nav[role="navigation"],
-.embed-view .nav-drawer,
-.embed-view footer { display: none !important }
-.embed-view main { padding-top: 0 !important }
-.embed-view .cs-hero { padding-top: 40px !important }
-.embed-view .cs-hero-image { border-top: none !important }
-.embed-view #progress { top: 0 !important }
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(246,244,234,.72);
+  margin-bottom:clamp(28px,3vw,40px);
+}
+.crumbs a{text-decoration:none;transition:color .18s}
+.crumbs a:hover{color:#fff}
+.crumbs .sep{color:rgba(246,244,234,.36)}
 
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-@media(max-width:1024px){.pain-grid{grid-template-columns:1fr 1fr}.metrics-grid{grid-template-columns:1fr 1fr}.modules-grid,.research-grid{grid-template-columns:1fr 1fr}.proto-flows{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:900px){
-  .cs-hero{padding:80px 24px 60px}.cs-section{padding:60px 24px}
- .two-col,.two-col-wide{grid-template-columns:1fr;gap:40px}
- .cs-quick-stats{flex-direction:column;width:100%}
- .cs-stat{border-right:none;border-bottom:1px solid var(--border)}
- .cs-stat:last-child{border-bottom:none}
- .final-design-grid,.reflection-grid{grid-template-columns:1fr}
- .decision-item{grid-template-columns:1fr}
- .decision-arrow-col{display:none}
- .decision-before{border-right:none;border-bottom:1px solid var(--border)}
- .next-inner{flex-direction:column;align-items:flex-start}
- footer{flex-direction:column;gap:12px;text-align:center;padding:24px}
- .cta-section,.next-project{padding:60px 24px}
- .proto-flows{grid-template-columns:1fr 1fr}
+.hero-copy{grid-column:1/span 7;min-width:0}
+.chips{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(219,227,186,.95);
+  margin-bottom:22px;
 }
-@media(max-width:600px){.pain-grid,.research-grid,.modules-grid{grid-template-columns:1fr}.metrics-grid{grid-template-columns:1fr 1fr}}
+.chips .dot{color:rgba(246,244,234,.32)}
 
-/* TL;DR BAR */
-.tldr-bar-wrapper{max-width:1200px;margin:32px auto 40px;width:100%;padding:0 0}
-.tldr-bar{
- background:var(--bg3);border:1px solid var(--border2);
- padding:28px 32px;
- opacity:0;animation:fadeUp .6s var(--ease) forwards 650ms;
- border-radius:6px;
+.hero-title{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(38px,4.5vw,62px);
+  line-height:1.05;
+  letter-spacing:-.022em;
+  color:#f4f2ea;
+  max-width:19ch;
 }
-.tldr-intro{font-size:15px;color:#3f4239;line-height:1.8;max-width:65ch}
-.tldr-intro strong{color:var(--white);font-weight:500}
-.tldr-intro-wrap{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
-.tldr-grid{display:flex;gap:0}
-.tldr-item{padding:0 24px 0 0;margin-right:24px;border-right:1px solid var(--border)}
-.tldr-item:last-child{border-right:none;padding-right:0;margin-right:0}
-.tldr-label{
- font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2.5px;
- text-transform:uppercase;color:var(--green2);display:block;margin-bottom:6px;
+.hero-title em{font-style:normal;color:#dbe3ba}
+
+.product{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  margin-top:clamp(26px,3vw,34px);
+  padding-top:20px;
+  border-top:1px solid rgba(246,244,234,.2);
 }
-.tldr-val{font-size:13px;color:var(--white);line-height:1.55;display:block}
-@media(max-width:900px){
- .tldr-grid{flex-direction:column;gap:16px}
- .tldr-item{border-right:none;padding-right:0;margin-right:0;border-bottom:1px solid var(--border);padding-bottom:14px}
- .tldr-item:last-child{border-bottom:none;padding-bottom:0}
+.product-name{font-size:15.5px;font-weight:600;letter-spacing:.01em;color:#f4f2ea}
+.product-desc{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:rgba(246,244,234,.62)}
+.visit{
+  margin-left:auto;
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:12.5px;font-weight:500;letter-spacing:.04em;
+  color:#eef1dc;text-decoration:none;
+  border:1px solid rgba(219,227,186,.45);
+  background:rgba(219,227,186,.08);
+  border-radius:6px;padding:11px 18px;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.visit:hover{background:rgba(219,227,186,.2);border-color:#dbe3ba;color:#fff;transform:translateY(-1px)}
+.visit svg{width:14px;height:14px;transition:transform .24s var(--ease)}
+.visit:hover svg{transform:translateX(3px)}
+
+.hero-lede{
+  grid-column:1/span 7;
+  margin-top:26px;
+  font-size:16px;line-height:1.72;
+  color:rgba(246,244,234,.8);
+  max-width:56ch;
 }
 
-/* ── Cream/olive theme: hero stays an olive band (Contact/footer language),
-      so its foreground must be cream, not the flipped dark ink. ── */
-.cs-hero h1{color:#f4f2ea}
-.cs-hero h1 em{color:#dbe3ba}
-.cs-hero .cs-hero-tagline{color:rgba(246,244,234,.72)}
-.cs-hero .breadcrumb a,.cs-hero .breadcrumb span{color:rgba(246,244,234,.72)}
-.cs-hero .breadcrumb .sep{color:rgba(246,244,234,.35)}
-.cs-hero .breadcrumb a:hover{color:#fff}
-.cs-hero .cs-chip{color:rgba(246,244,234,.92);border-color:rgba(246,244,234,.3)}
-.cs-hero .cs-chip.active{background:rgba(219,227,186,.16);border-color:rgba(219,227,186,.6);color:#dbe3ba}
-.cs-hero .visit-hero-link{color:#eef1dc;border-color:rgba(219,227,186,.45);background:rgba(219,227,186,.08)}
-.cs-hero .visit-hero-link:hover{background:rgba(219,227,186,.18);border-color:#dbe3ba;color:#fff}
-.cs-hero .cs-quick-stats{border-color:rgba(246,244,234,.18)}
-.cs-hero .cs-stat{border-color:rgba(246,244,234,.16)}
-.cs-hero .cs-stat-label{color:rgba(246,244,234,.55)}
-.cs-hero .cs-stat-val{color:#f4f2ea}
-.cs-hero .cs-scroll-cue span{color:rgba(246,244,234,.6)}
-.cs-hero .cs-scroll-btn{border-color:rgba(246,244,234,.32);color:rgba(246,244,234,.75)}
+.facts{
+  grid-column:9/span 4;
+  grid-row:2 / span 3;
+  display:flex;flex-direction:column;gap:1px;
+  background:rgba(246,244,234,.18);
+  border:1px solid rgba(246,244,234,.22);
+  border-radius:var(--r);
+  overflow:hidden;
+}
+.facts > div{background:rgba(246,244,234,.055);padding:13px 18px;display:flex;flex-direction:column;gap:4px}
+.facts dt{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(246,244,234,.68)}
+.facts dd{font-size:15px;font-weight:500;line-height:1.35;color:#f4f2ea}
 
+/* ---- product frame that breaks out of the hero band ---- */
+.showcase{background:var(--paper);position:relative;z-index:2}
+.showcase .wrap{margin-top:calc(-1 * clamp(80px,10vw,148px))}
+.frame{
+  border:1px solid var(--line-2);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+  background:var(--paper-3);
+  box-shadow:var(--shadow);
+}
+.frame img{width:100%}
+.chrome{
+  display:flex;align-items:center;gap:14px;
+  height:42px;padding:0 18px;
+  background:#e9e6d9;border-bottom:1px solid rgba(65,86,0,.16);
+}
+.dots{display:flex;gap:6px;flex-shrink:0}
+.dots span{width:9px;height:9px;border-radius:50%}
+.dots span:nth-child(1){background:rgba(163,84,47,.45)}
+.dots span:nth-child(2){background:rgba(160,140,40,.42)}
+.dots span:nth-child(3){background:rgba(77,100,10,.38)}
+.url{
+  flex:1;max-width:360px;height:24px;border-radius:12px;
+  background:rgba(255,255,255,.62);border:1px solid rgba(65,86,0,.12);
+  display:flex;align-items:center;padding:0 12px;
+  font-size:11px;letter-spacing:.02em;color:var(--ink-4);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-left:auto;white-space:nowrap}
+.live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.frame figcaption{
+  display:flex;gap:18px;align-items:baseline;
+  padding:15px 20px;border-top:1px solid var(--line);
+  background:var(--paper);
+}
+.frame figcaption span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.frame figcaption p{font-size:13.5px;line-height:1.6;color:var(--ink-3);margin:0}
 
-/* ── Theme font voice: italic Playfair display, like Home/About/Contact ── */
-.cs-hero h1,.cs-hero h1 em,.page-header h1,.more-cta h2,.nav-logo{font-style:italic}
+/* ---- 01 problem ---- */
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;
+  margin:0 0 32px;
+}
+.body + .stats{margin-top:28px}
+.stat{background:var(--paper-3);padding:24px 22px 22px}
+.stat b{
+  display:block;font-size:clamp(28px,3vw,36px);font-weight:400;line-height:1;
+  letter-spacing:-.02em;color:var(--accent);margin-bottom:12px;
+  font-variant-numeric:tabular-nums;
+}
+.stat span{display:block;font-size:13px;line-height:1.55;color:var(--ink-3);max-width:22ch}
 
+/* ---- notes and quotes ---- */
+.note{
+  margin-top:clamp(24px,2.6vw,32px);
+  padding:20px 24px;
+  border:1px dashed rgba(65,86,0,.3);
+  border-radius:var(--r);
+  background:rgba(77,100,10,.035);
+}
+.note p{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:72ch}
+.note .meta{display:block;margin-bottom:8px;color:var(--accent)}
+.stats + .note{margin-top:0}
+.sec--forest .note{background:rgba(246,244,234,.06);border-color:rgba(213,222,180,.32)}
+.sec--forest .note p{color:rgba(246,244,234,.84)}
+.sec--forest .note .meta{color:#d5deb4}
 
-/* ── Light-theme legibility + spacing polish ── */
-.highlight-box{background:#efe9d8;border:1px solid rgba(74,92,20,.22);border-radius:14px}
-.highlight-box p{color:#3f4239}
-.pain-solution .sol-label{color:rgba(255,255,255,.75);letter-spacing:2px}
-.pain-solution p{color:rgba(255,255,255,.95)}
-.role-item-desc{line-height:1.75}
-.impact-col .impact-item{line-height:1.7}
-.cs-body{letter-spacing:.01em}
+.quote{
+  margin:40px 0 0;
+  grid-column:1/-1;
+  padding:clamp(28px,3.4vw,44px) clamp(24px,3vw,40px);
+  border-left:3px solid var(--accent);
+  background:var(--paper-3);
+  border-radius:0 var(--r) var(--r) 0;
+}
+.head + .quote{margin-top:0}
+.quote p{
+  font-family:var(--serif);
+  font-size:clamp(20px,2.3vw,27px);
+  line-height:1.4;
+  letter-spacing:-.012em;
+  color:var(--ink);
+  max-width:34ch;
+}
+.quote p em{font-style:italic;color:var(--accent-ink)}
 
+/* ---- 02 research methods ---- */
+/* ---- 03 ideation ---- */
+.sketches{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin:0 0 0;
+}
+figure{margin:0}
+.fig{
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  overflow:hidden;
+  background:var(--paper-3);
+}
+.fig img{width:100%}
+.fig figcaption{padding:12px 16px;border-top:1px solid var(--line);background:var(--paper);font-size:12.5px;line-height:1.55;color:var(--ink-3)}
+.fig figcaption b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-4);font-weight:600;margin-bottom:4px}
 
-/* ── Legibility & rhythm: weight, emphasis, band + kicker contrast ── */
-.cs-body{font-weight:400}
-.cs-body strong{font-weight:600;color:#2c2c2c}
-.cs-section.darker{background:#1e2605}
-.cs-section.darker .cs-h2{color:#f4f2ea}
-.cs-section.darker .cs-body{color:rgba(246,244,234,.82);font-weight:400}
-.cs-section.darker .cs-body strong{color:#f4f2ea}
-.cs-section.darker .section-kicker{color:#d5deb4}
-.cs-section.darker .section-num{color:rgba(246,244,234,.55)}
-.cs-section.darker .metric-item{box-shadow:0 1px 0 rgba(255,255,255,.06)}
-.metric-item{margin:8px}
+.drops{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;
+  margin-top:clamp(32px,3.4vw,44px);
+}
+.drop{background:var(--paper-2);padding:24px 22px}
+.sketches + .drops{margin-top:clamp(32px,3.4vw,44px)}
+.drop h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:18px;line-height:1.22;color:var(--ink);margin-bottom:4px}
+.drop .meta{margin-bottom:12px;display:block}
+.drop p{font-size:14px;line-height:1.65;color:var(--ink-2)}
+.drop p strong{color:var(--clay);font-weight:600;letter-spacing:.02em}
 
+.depgraph{
+  margin-top:clamp(32px,3.4vw,44px);
+  padding:26px 24px 24px;
+  border:1px solid var(--line-2);
+  border-radius:var(--r-lg);
+  background:rgba(77,100,10,.05);
+}
+.dep-row{display:flex;align-items:stretch;margin:4px 0 18px}
+.dep-node{
+  flex:1 1 0;min-width:0;padding:14px;
+  border:1px solid var(--line);border-radius:var(--r);
+  background:var(--paper);
+  display:flex;flex-direction:column;gap:4px;
+}
+.dep-node--source{border-color:rgba(77,100,10,.45);background:rgba(77,100,10,.08)}
+.dep-node--out{background:var(--paper-3);border-style:dashed}
+.dep-node .meta{font-size:10.5px}
+.dep-node--source .meta{color:var(--accent)}
+.dep-node strong{font-size:14px;font-weight:600;line-height:1.3;color:var(--ink)}
+.dep-node em{font-style:normal;font-size:12px;line-height:1.5;color:var(--ink-4)}
+.dep-link{position:relative;flex:0 0 22px;align-self:center;height:1px;background:var(--line-2)}
+.dep-link::after{content:'';position:absolute;right:1px;top:-2.5px;width:5px;height:5px;border-top:1px solid var(--line-2);border-right:1px solid var(--line-2);transform:rotate(45deg)}
+.depgraph figcaption{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:74ch}
 
-/* CTA: one-line heading, three-line description */
-#cta-title{white-space:nowrap}
-.cta-section p,.cta-section>p{max-width:620px;margin-left:auto;margin-right:auto;line-height:1.65}
-@media (max-width:520px){#cta-title{font-size:30px;letter-spacing:0}}
+/* ---- 04 design ---- */
+.lead-fig{margin:0}
+.lead-fig .fig figcaption{padding:14px 20px;font-size:13.5px}
 
+.decision{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);row-gap:24px;
+  align-items:start;
+  padding-top:clamp(32px,3.4vw,44px);
+  margin-top:clamp(32px,3.4vw,44px);
+  border-top:1px solid var(--line);
+}
+.decision-text{grid-column:1/span 5}
+.decision-art{grid-column:6/-1;display:grid;gap:16px}
+.decision--mirror .decision-text{grid-column:8/-1;grid-row:1}
+.decision--mirror .decision-art{grid-column:1/span 7;grid-row:1}
+/* the flagship comparison runs full width beneath its argument */
+.decision--wide .decision-art{grid-column:1/-1;margin-top:28px}
+.decision .eyebrow{margin-bottom:12px}
+.decision .h3{margin-bottom:14px}
+.decision .body + .body{margin-top:14px}
 
-/* ===== CTA / closing section ===== */
-.cta-section{padding:0;background:var(--bg);text-align:left;overflow:visible}
-.cta-section::before{content:none}
-.cta-inner{max-width:1200px;margin:0 auto;padding:96px 48px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:80px;align-items:start}
-.cta-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gray2)}
-.cta-head h2{margin:18px 0 0;font-family:'Playfair Display',Georgia,serif;font-weight:400;font-style:normal;font-size:clamp(40px,5.4vw,72px);line-height:1.02;letter-spacing:-.02em;color:var(--white)}
-.cta-body{padding-top:6px}
-.cta-body p{margin:0;max-width:520px;font-size:16px;line-height:1.7;color:var(--gray)}
-.cta-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:30px}
-.cta-section .btn-primary{display:inline-flex;align-items:center;height:46px;padding:0 24px;border-radius:999px;background:var(--orange);color:#fff;font-size:13.5px;font-weight:500;letter-spacing:0;text-transform:none;text-decoration:none;min-height:46px;transition:background .2s}
-.cta-section .btn-primary:hover{background:var(--orange2)}
-.cta-link{font-size:13.5px;font-weight:500;color:var(--white);text-decoration:none;border-bottom:1px solid var(--border2);padding-bottom:3px;transition:color .2s,border-color .2s}
-.cta-link:hover{color:var(--orange);border-color:var(--orange)}
-.cta-link span{display:inline-block;transition:transform .2s}
-.cta-link:hover span{transform:translateX(3px)}
-@media(max-width:900px){.cta-inner{grid-template-columns:1fr;gap:36px;padding:72px 24px}.cta-body{padding-top:0}}
+.pair{display:grid;grid-template-columns:minmax(0,.46fr) minmax(0,1fr);gap:16px;align-items:start}
+.pair .fig:first-child{align-self:start}
+.decision--wide .pair{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px}
+.decision--wide .pair .fig:first-child{align-self:end}
 
-
-/* mobile metrics: keep the two-up grid inside the viewport */
-@media(max-width:600px){
-  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .metric-item{min-width:0;padding:28px 12px}
-  .metric-num{font-size:40px;letter-spacing:1px}
-  .metric-label{font-size:9.5px;letter-spacing:1.2px}
+.pin-legend{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+.pin-legend li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.55;color:var(--ink-3)}
+.pin-legend b{
+  flex-shrink:0;width:19px;height:19px;border-radius:50%;
+  border:1px solid var(--accent);color:var(--accent-ink);
+  font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.pin-legend strong{color:var(--ink);font-weight:600}
+.fig--pins{position:relative}
+.pin{
+  position:absolute;z-index:2;width:22px;height:22px;border-radius:50%;
+  background:#f4f2ea;border:1px solid var(--accent);color:var(--accent-ink);
+  font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(35,46,5,.3);transform:translate(-50%,-50%);
 }
 
+/* interaction schematic */
+.schematic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sch{border:1px solid var(--line);border-radius:var(--r);background:var(--paper-2);padding:16px 16px 14px}
+.sch-tag{display:inline-block;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-4);margin-bottom:12px}
+.sch-tag--bad{color:var(--clay)}
+.sch-tag--good{color:var(--teal)}
+.sch-row{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 10px;border-bottom:1px solid var(--line);
+  font-size:13px;color:var(--ink-2);line-height:1.4;
+}
+.sch-row span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-grow{flex:1}
+.sch-btn{
+  font-size:11px;letter-spacing:.03em;border:1px solid var(--line-2);border-radius:4px;
+  padding:4px 10px;color:var(--ink-4);white-space:nowrap;flex-shrink:0;
+}
+.sch-btn--solid{background:var(--accent);border-color:var(--accent);color:#fff}
+.sch-box{width:12px;height:12px;border:1px solid var(--line-2);border-radius:2px;flex-shrink:0;background:var(--paper)}
+.sch-box--on{background:var(--accent);border-color:var(--accent);position:relative}
+.sch-box--on::after{content:'';position:absolute;left:3.5px;top:1px;width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.sch-bar{
+  margin-top:12px;display:flex;align-items:center;gap:9px;
+  background:var(--paper-3);border:1px solid var(--line-2);border-radius:5px;
+  padding:8px 10px;font-size:12px;color:var(--ink);
+}
+.sch-bar strong{font-weight:600;margin-right:auto}
+.sch-foot{margin-top:12px;font-size:11.5px;line-height:1.55;color:var(--ink-4)}
+.sch-foot--good{color:var(--accent-ink)}
+.schematic-note{margin-top:14px;font-size:12.5px;line-height:1.6;color:var(--ink-4);font-style:italic}
+
+.trio{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);row-gap:16px;
+  align-items:start;
+  margin-top:clamp(36px,3.8vw,52px);
+}
+/* 4 / 5 / 3 columns: the portrait rail stays near native resolution */
+.trio > :nth-child(1){grid-column:1/span 4}
+.trio > :nth-child(2){grid-column:5/span 5}
+.trio > :nth-child(3){grid-column:10/-1}
+
+/* ---- 05 outcomes ---- */
+.rounds{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);
+  border-radius:var(--r);overflow:hidden;
+}
+.round{background:var(--paper);padding:24px 22px;display:flex;flex-direction:column}
+.round-n{font-size:26px;font-weight:500;line-height:1;letter-spacing:-.02em;color:var(--accent);opacity:.5;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.round-tag{display:block;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line);line-height:1.5}
+.round p{font-size:14px;line-height:1.65;color:var(--ink-2)}
+.round p strong{color:var(--ink);font-weight:600}
+
+.block{margin-top:clamp(40px,4.2vw,56px);padding-top:clamp(30px,3.2vw,40px);border-top:1px solid rgba(213,222,180,.28)}
+.block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.block-n{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#d5deb4;font-weight:600;font-variant-numeric:tabular-nums}
+.block-head h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(21px,2.1vw,26px);line-height:1.2;color:var(--paper)}
+
+.metrics{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.2);
+  border-radius:var(--r);overflow:hidden;
+}
+.metric{background:var(--paper);padding:24px 22px 20px;display:flex;flex-direction:column;min-width:0}
+.metric .meta{color:var(--accent);padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.metric b{font-size:clamp(34px,3.4vw,46px);font-weight:400;line-height:.95;letter-spacing:-.02em;color:var(--ink);margin-bottom:14px;font-variant-numeric:tabular-nums}
+.metric b span{font-size:.46em;letter-spacing:0;color:var(--accent);margin-left:2px;font-weight:500}
+.metric p{font-size:14px;line-height:1.6;color:var(--ink);font-weight:500;margin-bottom:16px}
+.metric small{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--ink-4)}
+.metric small strong{color:var(--ink-3);font-weight:600}
+
+.launches{background:var(--paper);border:1px solid rgba(255,255,255,.14);border-radius:var(--r);padding:6px 26px}
+.launch{display:grid;grid-template-columns:118px minmax(0,1fr);gap:28px;padding:22px 0;border-bottom:1px solid var(--line)}
+.launch:last-child{border-bottom:none}
+.launch .meta{color:var(--accent);padding-top:2px}
+.launch p{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:70ch}
+.launch p strong{color:var(--ink);font-weight:600}
+
+.claims{background:var(--paper);border:1px solid rgba(255,255,255,.16);border-radius:var(--r);padding:24px 26px}
+.claims .meta{color:var(--clay);padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.claims ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.claims li{position:relative;padding-left:16px;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.claims li::before{content:'';position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--clay);opacity:.55}
+
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);border-radius:var(--r);overflow:hidden}
+.learn-item{background:var(--paper);padding:24px 22px}
+.learn-n{display:block;font-size:11.5px;letter-spacing:.14em;color:var(--accent);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.learn-item h4{font-family:var(--serif);font-style:italic;font-weight:400;font-size:18px;line-height:1.28;color:var(--ink)}
+.learn-item p{margin-top:10px;font-size:13px;line-height:1.62;color:var(--ink-3)}
+
+/* ---- TL;DR summary band ---- */
+.tldr{padding:var(--sec-y) var(--gutter) 0;background:var(--paper)}
+.tldr-panel{
+  grid-column:1/-1;
+  border:1px solid var(--line-2);
+  border-radius:var(--r-lg);
+  background:var(--paper-3);
+  overflow:hidden;
+}
+.tldr-intro{padding:22px 26px;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.7;color:var(--ink-2);max-width:88ch}
+.tldr-intro strong{color:var(--ink);font-weight:600}
+.tldr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+.tldr-item{background:var(--paper-3);padding:22px 26px}
+.tldr-item .meta{color:var(--accent);display:block;margin-bottom:10px}
+.tldr-item p{font-size:14px;line-height:1.68;color:var(--ink-2)}
+
+/* ---- scope: who owned what ---- */
+.roles{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;
+}
+.roles-col{background:var(--paper-3);padding:26px 24px 22px}
+.roles-col h3{
+  font-family:var(--serif);font-style:italic;font-weight:400;
+  font-size:19px;line-height:1.25;color:var(--ink);
+  padding-bottom:14px;margin-bottom:4px;border-bottom:1px solid var(--line);
+}
+.roles-col .meta{display:block;color:var(--accent);margin:10px 0 4px}
+.roles-col--team .meta{color:var(--ink-4)}
+.role{display:flex;flex-direction:column;gap:4px;padding:14px 0;border-bottom:1px solid var(--line)}
+.role:last-child{border-bottom:none;padding-bottom:0}
+.role strong{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:600;line-height:1.4;color:var(--ink)}
+.role strong::before{content:'';flex-shrink:0;width:5px;height:5px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.roles-col--team .role strong::before{background:var(--ink-4);opacity:.6}
+.role span{font-size:13.5px;line-height:1.66;color:var(--ink-3);padding-left:13px}
+
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tag{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-4);border:1px solid var(--line-2);border-radius:4px;padding:6px 12px;line-height:1.4}
+
+/* ---- ideation list ---- */
+.list-drop{list-style:none;display:flex;flex-direction:column;gap:13px;margin-top:2px}
+.list-drop li{position:relative;padding-left:16px;font-size:14.5px;line-height:1.62;color:var(--ink-2)}
+.list-drop li::before{content:'';position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--clay);opacity:.6}
+.list-drop strong{display:block;font-weight:600;color:var(--ink)}
+.list-drop strong + br{display:none}
+.round .small{margin-top:12px;color:var(--ink-4)}
+.round-tag--note{color:var(--clay)!important;border-bottom-color:rgba(138,69,38,.25)!important}
+.round--note{box-shadow:inset 3px 0 0 var(--clay)}
+
+/* ---- closing ---- */
+.next{padding:var(--sec-y) var(--gutter);background:var(--paper-2);border-top:1px solid var(--line)}
+.next .wrap{align-items:center}
+.next-copy{grid-column:1/span 8}
+.next .meta{margin-bottom:14px;display:block}
+.next-title{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(32px,4.2vw,52px);line-height:1.04;letter-spacing:-.015em;color:var(--ink)}
+.next-sub{font-size:14px;color:var(--ink-3);margin-top:12px}
+.next-cta{grid-column:10/-1;justify-self:end}
+.link-btn{
+  display:inline-flex;align-items:center;gap:12px;
+  font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);text-decoration:none;
+  border:1px solid var(--accent);border-radius:6px;padding:14px 26px;
+  transition:background .18s,color .18s;
+}
+.link-btn:hover{background:var(--accent);color:#fff}
+.link-btn svg{width:14px;height:14px}
+
+.cta{padding:var(--sec-y) var(--gutter);background:var(--paper)}
+.cta-head{grid-column:1/span 6}
+.cta-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.8vw,48px);line-height:1.06;letter-spacing:-.018em;color:var(--ink);margin-top:18px}
+.cta-body{grid-column:7/span 6;padding-top:6px}
+.cta-body p{font-size:16px;line-height:1.72;color:var(--ink-2);max-width:46ch}
+.cta-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px}
+.btn-primary{
+  display:inline-flex;align-items:center;height:46px;padding:0 24px;
+  border-radius:99px;background:var(--accent);color:#fff;text-decoration:none;
+  font-size:13.5px;font-weight:500;transition:background .2s;
+}
+.btn-primary:hover{background:#3d4f08}
+.cta-link{font-size:13.5px;font-weight:500;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:3px;transition:color .2s,border-color .2s}
+.cta-link:hover{color:var(--accent);border-color:var(--accent)}
+
+footer{background:var(--paper);border-top:1px solid var(--line);padding:32px var(--gutter)}
+.footer-inner{
+  max-width:calc(var(--container) + 2 * var(--gutter));
+  margin-inline:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.footer-logo{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);text-decoration:none;transition:color .2s}
+.footer-logo:hover{color:var(--ink)}
+footer p{font-size:12.5px;color:var(--ink-4)}
+.footer-link{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);text-decoration:none;transition:color .2s}
+.footer-link:hover{color:var(--accent)}
+
+/* toast */
+.toast{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--paper-3);border:1px solid var(--line-2);border-radius:6px;
+  padding:14px 22px;font-size:13px;color:var(--ink);z-index:200;
+  display:flex;align-items:center;gap:10px;
+  transition:transform .32s var(--ease),opacity .32s;opacity:0;pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0}
+
+/* ---- embedded in the portfolio shell ---- */
+.embed-view #progress{top:0}
+.embed-view .hero{padding-top:clamp(28px,3.4vw,44px)}
+
+/* ---- motion ---- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade{opacity:0;animation:fadeUp .7s var(--ease) forwards}
+.fade-1{animation-delay:.05s}.fade-2{animation-delay:.15s}.fade-3{animation-delay:.25s}.fade-4{animation-delay:.35s}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .fade{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
+
+/* ---- responsive ---- */
+@media(max-width:1024px){
+  :root{--sec-y:64px}
+  .head .h2,.head .lede{grid-column:1/-1}
+  .head .lede{max-width:60ch}
+  .roles{grid-template-columns:1fr}
+  .tldr-grid{grid-template-columns:1fr}
+  .hero-copy,.hero-lede{grid-column:1/-1}
+  .facts{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:32px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sketches{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sketches .fig:last-child{grid-column:1/-1}
+  .drops{grid-template-columns:1fr}
+  .decision{display:block}
+  .decision-text,.decision-art{max-width:100%}
+  .decision-art{margin-top:24px}
+  .pair{grid-template-columns:minmax(0,.5fr) minmax(0,1fr)}
+  .trio{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  .trio > :nth-child(1),.trio > :nth-child(2),.trio > :nth-child(3){grid-column:auto}
+  .trio > :nth-child(3){grid-column:1/-1;max-width:340px}
+  .rounds{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .learn{grid-template-columns:1fr}
+  .next-copy,.next-cta{grid-column:1/-1;justify-self:start}
+  .cta-head,.cta-body{grid-column:1/-1}
+  .cta-body{padding-top:24px}
+}
+@media(max-width:640px){
+  :root{--sec-y:52px;--col-gap:16px}
+  .hero{padding-bottom:clamp(96px,22vw,140px)}
+  .hero-title{font-size:clamp(32px,8.4vw,40px)}
+  .h2{font-size:clamp(28px,7.6vw,36px)}
+  .facts{grid-template-columns:1fr}
+  .stats,.metrics{grid-template-columns:1fr}
+  .sketches{grid-template-columns:1fr}
+  .trio{grid-template-columns:1fr}
+  .trio > :nth-child(3){grid-column:auto;max-width:none}
+  .tldr-intro,.tldr-item{padding:18px 20px}
+  .pair,.decision--wide .pair{grid-template-columns:1fr}
+  .pin-legend{grid-template-columns:1fr}
+  .schematic{grid-template-columns:1fr}
+  .lead-fig{margin-bottom:32px}
+  .block-head{gap:8px}
+  .launch{grid-template-columns:1fr;gap:8px}
+  .launches{padding:4px 18px}
+  .claims{padding:20px 18px}
+  .footer-inner{flex-direction:column;text-align:center;gap:10px}
+  .next-cta{justify-self:start}
+}
 </style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <div id="progress" aria-hidden="true"></div>
-<div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-dot"></span>Email copied!</div>
-
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-dot"></span>Opening Gmail...</div>
 
 <main id="main">
 
-<!-- ============================================================ HERO -->
-<section class="cs-hero" aria-label="Project introduction">
- <div class="cs-hero-bg" aria-hidden="true"></div>
- <div class="cs-hero-grid" aria-hidden="true"></div>
- <div class="cs-hero-glow" aria-hidden="true"></div>
- <div class="cs-hero-content">
+<!-- ============================================================
+     00 · INTRODUCTION
+     ============================================================ -->
+<header class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-grid" aria-hidden="true"></div>
 
-  <div class="cs-hero-meta" style="display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;gap:8px">
-   <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-    <span class="cs-chip">PROJECT</span>
-    <span class="cs-chip green">MYRA</span>
-    <span class="cs-chip">ERP</span>
-    <span class="cs-chip">ENTERPRISE</span>
-   </div>
-   <a href="https://www.myraerp.com/" target="_blank" rel="noopener noreferrer" class="visit-hero-link">Visit Site <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17l9-9M9 8h7v7"/></svg></a>
+  <div class="wrap">
+
+    <nav class="crumbs fade" aria-label="Breadcrumb">
+      <a href="home" target="_top">Home</a><span class="sep">·</span>
+      <a href="work#myra" target="_top">Work</a><span class="sep">·</span>
+      <span>Myra ERP</span>
+    </nav>
+
+    <div class="hero-copy">
+      <p class="chips fade fade-1"><span>ERP</span><span class="dot">·</span><span>Cooperatives</span><span class="dot">·</span><span>SaaS</span></p>
+
+      <h1 class="hero-title fade fade-2">34,000 cooperatives. <em>One shared platform.</em></h1>
+
+      <div class="product fade fade-3">
+        <span class="product-name">Myra ERP</span>
+        <span class="product-desc">Cloud ERP for cooperatives · NEFSCUN &times; Rara Labs &times; Neosys</span>
+        <a href="https://www.myraerp.com/" target="_blank" rel="noopener noreferrer" class="visit">Visit the product
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17l9-9M9 8h7v7"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <p class="hero-lede fade fade-3">Myra is Nepal&rsquo;s cloud ERP for savings and credit cooperatives, sold as SaaS. I designed three modules inside it.</p>
+
+    <dl class="facts fade fade-4" aria-label="Project facts">
+      <div><dt>Status</dt><dd>Shipped, three modules in the platform</dd></div>
+      <div><dt>My role</dt><dd>UI/UX designer, three modules</dd></div>
+      <div><dt>Users</dt><dd>Cooperative staff and employees</dd></div>
+      <div><dt>Team</dt><dd>18 people</dd></div>
+      <div><dt>Platform</dt><dd>Web app + mobile</dd></div>
+      <div><dt>Timeline</dt><dd>4 months</dd></div>
+    </dl>
   </div>
-  <h1>Digitizing<br/>Nepal's<br/><em>Cooperatives.</em></h1>
-  <p class="cs-hero-tagline">Three subscription modules (HRM, financial assets, and employee self-service) designed to move Nepal's savings and credit cooperatives off paper and spreadsheets.</p>
-  <div class="cs-quick-stats" role="list">
-   <div class="cs-stat" role="listitem"><span class="cs-stat-label">My Role</span><span class="cs-stat-val">UI/UX Designer</span></div>
-   <div class="cs-stat" role="listitem"><span class="cs-stat-label">Platform</span><span class="cs-stat-val">Web App + Mobile</span></div>
-   <div class="cs-stat" role="listitem"><span class="cs-stat-label">Team Size</span><span class="cs-stat-val">18 people</span></div>
-   <div class="cs-stat" role="listitem"><span class="cs-stat-label">Duration</span><span class="cs-stat-val">4 Months</span></div>
-   <div class="cs-stat" role="listitem"><span class="cs-stat-label">Modules</span><span class="cs-stat-val">HRM · FAM · Myra Me App</span></div>
+</header>
+
+<div class="showcase" aria-label="Myra ERP and the Myra Me app">
+  <div class="wrap">
+    <figure class="frame fade fade-4">
+      <div class="chrome">
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="url">myraerp.com/dashboard</div>
+        <span class="live">Shipped</span>
+      </div>
+      <a href="myra-hero.png" target="_blank" rel="noopener" title="Open full size">
+        <img src="myra-hero.png" alt="The Myra ERP dashboard for a savings and credit cooperative: deposits, cash in hand and pending requests, next to the Myra Me mobile app" width="1494" height="979"/>
+      </a>
+      <figcaption><span>Fig. 01</span><p>The ERP shell on the laptop, the employee app on the phone.</p></figcaption>
+    </figure>
   </div>
-
-      <!-- Hero illustration Interconnected enterprise network (modules, data flow, system nodes) -->
-  <div class="cs-hero-art" aria-hidden="true">
-   <svg viewBox="0 0 340 340" fill="none" width="340" height="340">
-    <!-- Central hub (Myra ERP Core) -->
-    <circle cx="170" cy="160" r="32" stroke="rgba(34,168,90,.4)" stroke-width="1.2" fill="rgba(34,168,90,.08)"/>
-    <circle cx="170" cy="160" r="22" stroke="rgba(34,168,90,.3)" stroke-width=".8" fill="rgba(34,168,90,.08)"/>
-    <circle cx="170" cy="160" r="10" stroke="rgba(34,168,90,.45)" stroke-width="1" fill="rgba(34,168,90,.12)"/>
-    <circle cx="170" cy="160" r="5" fill="rgba(34,168,90,.55)">
-     <animate attributeName="r" values="4;6;4" dur="2s" repeatCount="indefinite"/>
-    </circle>
-
-    <!-- Connection lines with animated data pulses -->
-    <!-- Top: HRM -->
-    <path d="M170 128 L170 60" stroke="rgba(34,168,90,.35)" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
-    <circle r="5" fill="rgba(34,168,90,.55)">
-     <animateMotion dur="2s" repeatCount="indefinite" path="M170 128 L170 60"/>
-    </circle>
-    <!-- Right: FAM -->
-    <path d="M202 160 L280 160" stroke="rgba(34,168,90,.35)" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
-    <circle r="5" fill="rgba(34,168,90,.55)">
-     <animateMotion dur="2.4s" repeatCount="indefinite" path="M280 160 L202 160"/>
-    </circle>
-    <!-- Bottom: Myra Me -->
-    <path d="M170 192 L170 270" stroke="rgba(34,168,90,.35)" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
-    <circle r="5" fill="rgba(34,168,90,.55)">
-     <animateMotion dur="2.8s" repeatCount="indefinite" path="M170 192 L170 270"/>
-    </circle>
-    <!-- Left: Cooperative -->
-    <path d="M138 160 L60 160" stroke="rgba(34,168,90,.35)" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>
-    <circle r="5" fill="rgba(34,168,90,.55)">
-     <animateMotion dur="2.2s" repeatCount="indefinite" path="M60 160 L138 160"/>
-    </circle>
-
-    <!-- Module: HRM (top) -->
-    <rect x="138" y="22" width="64" height="38" rx="6" stroke="rgba(34,168,90,.45)" stroke-width=".8" fill="rgba(34,168,90,.1)"/>
-    <circle cx="154" cy="36" r="6" stroke="rgba(34,168,90,.3)" stroke-width=".5" fill="rgba(34,168,90,.12)"/>
-    <path d="M148 46c0-3 3-4 6-4s6 1 6 4" stroke="rgba(34,168,90,.22)" stroke-width=".5" fill="none"/>
-    <text x="180" y="40" font-family="'DM Sans',sans-serif" font-size="6" fill="rgba(34,168,90,.55)" font-weight="600">HRM</text>
-    <text x="170" y="54" font-family="'DM Sans',sans-serif" font-size="5" fill="rgba(34,168,90,.3)" text-anchor="middle">Human Resources</text>
-
-    <!-- Module: FAM (right) -->
-    <rect x="282" y="140" width="52" height="38" rx="6" stroke="rgba(34,168,90,.45)" stroke-width=".8" fill="rgba(34,168,90,.1)"/>
-    <rect x="294" y="148" width="10" height="10" rx="2" stroke="rgba(34,168,90,.3)" stroke-width=".5" fill="rgba(34,168,90,.1)"/>
-    <text x="305" y="156" font-family="'DM Sans',sans-serif" font-size="7" fill="rgba(34,168,90,.45)" text-anchor="middle" font-weight="600">$</text>
-    <text x="308" y="170" font-family="'DM Sans',sans-serif" font-size="6" fill="rgba(34,168,90,.55)" font-weight="600">FAM</text>
-    <text x="308" y="177" font-family="'DM Sans',sans-serif" font-size="5" fill="rgba(34,168,90,.3)">Finance</text>
-
-    <!-- Module: Myra Me (bottom) -->
-    <rect x="138" y="272" width="64" height="38" rx="6" stroke="rgba(34,168,90,.45)" stroke-width=".8" fill="rgba(34,168,90,.1)"/>
-    <rect x="146" y="280" width="14" height="12" rx="1.5" stroke="rgba(34,168,90,.3)" stroke-width=".5" fill="rgba(34,168,90,.08)"/>
-    <circle cx="160" cy="298" r="5" stroke="rgba(34,168,90,.2)" stroke-width=".4" fill="rgba(34,168,90,.08)"/>
-    <text x="178" y="290" font-family="'DM Sans',sans-serif" font-size="6" fill="rgba(34,168,90,.55)" font-weight="600">Myra Me</text>
-    <text x="170" y="304" font-family="'DM Sans',sans-serif" font-size="5" fill="rgba(34,168,90,.3)" text-anchor="middle">Employee App</text>
-
-    <!-- Module: Cooperative (left) -->
-    <rect x="6" y="140" width="54" height="38" rx="6" stroke="rgba(34,168,90,.45)" stroke-width=".8" fill="rgba(34,168,90,.1)"/>
-    <rect x="18" y="146" width="14" height="18" rx="1.5" stroke="rgba(34,168,90,.3)" stroke-width=".5" fill="rgba(34,168,90,.08)"/>
-    <rect x="22" y="150" width="6" height="4" rx=".3" fill="rgba(34,168,90,.2)"/>
-    <rect x="22" y="156" width="6" height="4" rx=".3" fill="rgba(34,168,90,.2)"/>
-    <text x="38" y="170" font-family="'DM Sans',sans-serif" font-size="6" fill="rgba(34,168,90,.55)" font-weight="600">Co-op</text>
-    <text x="33" y="177" font-family="'DM Sans',sans-serif" font-size="5" fill="rgba(34,168,90,.3)">Savings</text>
-
-    <!-- Dashboard mini-element (bottom area) -->
-    <rect x="40" y="226" width="80" height="26" rx="3" stroke="rgba(34,168,90,.2)" stroke-width=".5" fill="rgba(34,168,90,.05)"/>
-    <rect x="46" y="230" width="24" height="4" rx=".3" fill="rgba(34,168,90,.15)"/>
-    <rect x="46" y="236" width="40" height="3" rx=".3" fill="rgba(34,168,90,.1)"/>
-    <rect x="46" y="242" width="28" height="4" rx="2" fill="rgba(34,168,90,.18)"/>
-    <rect x="86" y="242" width="28" height="4" rx="2" fill="rgba(34,168,90,.18)"/>
-    <!-- Animated bar -->
-    <rect x="46" y="238" width="12" height="3" rx=".5" fill="rgba(34,168,90,.3)">
-     <animate attributeName="width" values="8;16;8" dur="2s" repeatCount="indefinite"/>
-    </rect>
-
-    <!-- Side stats -->
-    <rect x="240" y="228" width="72" height="22" rx="3" stroke="rgba(34,168,90,.2)" stroke-width=".5" fill="rgba(34,168,90,.05)"/>
-    <text x="262" y="242" font-family="'DM Sans',sans-serif" font-size="6" fill="rgba(34,168,90,.4)" font-weight="500">24 Co-ops</text>
-    <rect x="250" y="245" width="50" height="3" rx=".3" fill="rgba(34,168,90,.15)"/>
-
-    <!-- Decorative dots -->
-    <circle cx="310" cy="40" r="2" fill="rgba(34,168,90,.2)"/>
-    <circle cx="30" cy="40" r="2" fill="rgba(34,168,90,.15)"/>
-    <circle cx="320" cy="280" r="2.5" fill="rgba(34,168,90,.15)"/>
-    <circle cx="20" cy="290" r="2" fill="rgba(34,168,90,.15)"/>
-   </svg>
-  </div>
- </div>
- <div class="cs-scroll-cue" aria-hidden="true">
-  <span>scroll to explore</span>
-  <div class="cs-scroll-btn">
-   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-  </div>
- </div>
-</section>
-
-<!-- HERO IMAGE -->
-<div class="cs-hero-image" aria-label="Myra ERP Dashboard">
- <div class="screen-wrap">
-  <img src="myra-hero.png" alt="Myra ERP Dashboard" style="width:100%;display:block;" />
- </div>
 </div>
 
-<!-- TL;DR BAR -->
-<div class="tldr-bar-wrapper">
-<div class="tldr-bar">
- <div class="tldr-intro-wrap"><p class="tldr-intro">Three modules that moved cooperative HR, finance, and self-service off paper.</p></div>
- <div class="tldr-grid">
-   <div class="tldr-item">
-    <span class="tldr-label">The problem</span>
-    <span class="tldr-val">Nepal's cooperatives still ran on paper: manual attendance, physical asset registers, and no mobile access for employees to check payslips or apply for leave.</span>
-   </div>
-   <div class="tldr-item">
-    <span class="tldr-label">My contribution</span>
-    <span class="tldr-val">HRM module design, Fixed Assets module, Myra Me web and mobile app, user research with cooperative staff, complete design system</span>
-   </div>
-   <div class="tldr-item">
-    <span class="tldr-label">The outcome</span>
-    <span class="tldr-val">3 interconnected modules · Mobile-first employee app · Consistent design system · Paperless cooperatives</span>
-   </div>
- </div>
+<!-- ============================================================
+     SUMMARY
+     ============================================================ -->
+<section class="tldr" aria-label="Project summary">
+  <div class="wrap">
+    <div class="tldr-panel">
+      <p class="tldr-intro">Myra is Nepal&rsquo;s cloud ERP for savings and credit cooperatives, built with NEFSCUN and sold as SaaS.</p>
+      <div class="tldr-grid">
+        <div class="tldr-item">
+          <span class="meta">The problem</span>
+          <p>34,000+ cooperatives, most of them on paper, none able to buy software.</p>
+        </div>
+        <div class="tldr-item">
+          <span class="meta">My part</span>
+          <p>HRM, FAM and Myra Me, plus the research and design system.</p>
+        </div>
+        <div class="tldr-item">
+          <span class="meta">The result</span>
+          <p>Three modules shipped into the shared platform, in four months.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     SCOPE · WHO OWNED WHAT
+     ============================================================ -->
+<section class="sec sec--beige" id="scope" aria-labelledby="scope-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Scope</span>
+      <h2 class="h2" id="scope-title">What I owned, what the team owned</h2>
+      <p class="lede">I owned three modules end to end.</p>
+    </div>
+
+    <div class="roles">
+      <div class="roles-col">
+        <h3>I owned this</h3>
+        <div class="role">
+          <strong>HRM module</strong>
+          <span>Employee records, leave, payroll, training.</span>
+        </div>
+        <div class="role">
+          <strong>FAM module</strong>
+          <span>Assets, depreciation, compliance reports.</span>
+        </div>
+        <div class="role">
+          <strong>Myra Me app</strong>
+          <span>Self-service, on web and mobile.</span>
+        </div>
+        <div class="role">
+          <strong>Research</strong>
+          <span>Prototype sessions with advisors and staff.</span>
+        </div>
+        <div class="role">
+          <strong>Brief-first method</strong>
+          <span>Fields and workflows written before design.</span>
+        </div>
+        <div class="role">
+          <strong>Design system</strong>
+          <span>Extended Myra&rsquo;s system, no drift.</span>
+        </div>
+      </div>
+
+      <div class="roles-col roles-col--team">
+        <h3>The team owned this</h3>
+        <div class="role">
+          <strong>Core design system</strong>
+          <span>A co-designer set the foundation before these modules.</span>
+        </div>
+        <div class="role">
+          <strong>Domain rules</strong>
+          <span>NEFSCUN advisors on cooperative HR and finance.</span>
+        </div>
+        <div class="role">
+          <strong>Build</strong>
+          <span>Neosys implemented web and mobile.</span>
+        </div>
+        <div class="role">
+          <strong>Platform core</strong>
+          <span>Members, banking, accounting and inventory were already there.</span>
+        </div>
+        <div class="role">
+          <strong>Scope and priorities</strong>
+          <span>Product and business stakeholders.</span>
+        </div>
+        <span class="meta">Tools I used</span>
+        <div class="tags">
+          <span class="tag">Figma</span>
+          <span class="tag">Rapid prototyping</span>
+          <span class="tag">User consultations</span>
+          <span class="tag">Content briefs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     01 · THE PROBLEM
+     ============================================================ -->
+<section class="sec sec--paper" id="problem" aria-labelledby="problem-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">01 · The problem</span>
+      <h2 class="h2" id="problem-title">34,000 cooperatives. No way to buy software.</h2>
+      <p class="lede">One cooperative could never afford servers, licences and IT staff. Myra pools all of it into one shared cloud platform.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>34,512</b><span>cooperatives in Nepal</span></div>
+      <div class="stat"><b>6M</b><span>people who are members of one</span></div>
+      <div class="stat"><b>11,000+</b><span>savings and credit co-ops in NEFSCUN&rsquo;s network</span></div>
+      <div class="stat"><b>0</b><span>servers a co-op has to run</span></div>
+    </div>
+
+    <p class="body">NEFSCUN, Rara Labs and Neosys run one multi-tenant system; a co-op runs no hardware of its own.</p>
+    <p class="body">The core modules were there already. <strong>My brief was the three around them.</strong></p>
+
+    <span class="meta" style="display:block;color:var(--accent);margin-bottom:12px">Already in Myra</span>
+    <div class="drops">
+      <div class="drop">
+        <h3>Members and shares</h3>
+        <p>Member records and KYM risk tiers, share issue and return, share certificates.</p>
+      </div>
+      <div class="drop">
+        <h3>Banking</h3>
+        <p>Savings and loan accounts, teller transactions by QR, service-centre reporting.</p>
+      </div>
+      <div class="drop">
+        <h3>Accounting</h3>
+        <p>Automatic profit and dividend distribution, spread rate, CD ratio, budget module.</p>
+      </div>
+      <div class="drop">
+        <h3>Inventory and mobile banking</h3>
+        <p>Stock and purchase records, plus mobile, internet and SMS banking for members.</p>
+      </div>
+    </div>
+
+    <div class="tags">
+      <span class="tag">ERP</span>
+      <span class="tag">SaaS</span>
+      <span class="tag">Cooperatives</span>
+      <span class="tag">Nepal</span>
+    </div>
+
+    <div class="note">
+      <span class="meta">Source</span>
+      <p>Platform facts from myraerp.com; network figures from NEFSCUN; co-op and membership totals from Nepal&rsquo;s Department of Cooperatives.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     02 · RESEARCH
+     ============================================================ -->
+<section class="sec sec--beige" id="research" aria-labelledby="research-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">02 · Research</span>
+      <h2 class="h2" id="research-title">What I learned first</h2>
+      <p class="lede">Rapid prototyping sessions with NEFSCUN advisors, then consultations with HR managers and branch staff.</p>
+    </div>
+
+    <figure class="quote">
+      <p>No place to check attendance, payslips or leave. Every question went to HR, and <em>every answer came back late</em>.</p>
+    </figure>
+
+    <div class="note">
+      <span class="meta">How I know</span>
+      <p>Prototype sessions and direct consultations. No lab testing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     03 · IDEATION
+     ============================================================ -->
+<section class="sec sec--paper" id="ideation" aria-labelledby="ideation-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">03 · Ideation</span>
+      <h2 class="h2" id="ideation-title">Brief first, wireframes second</h2>
+      <p class="lede">The team expected lo-fi wireframes. I started with written briefs: every field, metric and workflow.</p>
+    </div>
+
+    <figure class="lead-fig fig">
+      <a href="myra-wireframes.png" target="_blank" rel="noopener" title="Open full size">
+        <img src="myra-wireframes.png" alt="Wireframe board for the Myra Me app: login and sign-up, attendance, leave, payroll, task list and task detail, loan and payroll approvals, training and settings" width="1485" height="743" loading="lazy"/>
+      </a>
+      <figcaption><span class="meta" style="color:var(--accent);display:block;margin-bottom:4px">Wireframes · Myra Me</span>The first screens, drawn only after the field list was agreed.</figcaption>
+    </figure>
+
+    <figure class="depgraph">
+      <span class="meta" style="color:var(--accent)">The bet</span>
+      <div class="dep-row">
+        <div class="dep-node dep-node--source">
+          <span class="meta">step 1</span>
+          <strong>Content brief</strong>
+          <em>fields, metrics, workflow</em>
+        </div>
+        <span class="dep-link" aria-hidden="true"></span>
+        <div class="dep-node">
+          <span class="meta">step 2</span>
+          <strong>Wireframe</strong>
+          <em>after the brief, not before</em>
+        </div>
+        <span class="dep-link" aria-hidden="true"></span>
+        <div class="dep-node">
+          <span class="meta">step 3</span>
+          <strong>High fidelity</strong>
+          <em>inside the design system</em>
+        </div>
+        <span class="dep-link" aria-hidden="true"></span>
+        <div class="dep-node dep-node--out">
+          <span class="meta">step 4</span>
+          <strong>Dev sync</strong>
+          <em>weekly, with Neosys</em>
+        </div>
+      </div>
+      <figcaption>Writing the brief first cut a full round of wireframe revisions.</figcaption>
+    </figure>
+
+    <div class="note">
+      <span class="meta">Dropped</span>
+      <p>Lo-fi wireframes first: reviews argued about layout before the data was agreed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     04 · DESIGN
+     ============================================================ -->
+<section class="sec sec--beige" id="design" aria-labelledby="design-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">04 · Design</span>
+      <h2 class="h2" id="design-title">Three decisions</h2>
+      <p class="lede">Each one replaced a manual step.</p>
+    </div>
+
+    <figure class="lead-fig fig">
+      <a href="myra-final-2.png" target="_blank" rel="noopener" title="Open full size"><img src="myra-final-2.png" alt="The shipped Myra Me portal: sidebar with home, attendance, leave, payroll, training, certificates and collections, and a calendar of upcoming events" width="1695" height="943" loading="lazy"/></a>
+      <figcaption><span class="meta" style="color:var(--accent);display:block;margin-bottom:4px">Shipped · Myra Me</span>Home, attendance, leave, payroll, training, certificates and collections in one shell.</figcaption>
+    </figure>
+
+    <!-- Decision 01 -->
+    <article class="decision decision--wide">
+      <div class="decision-text">
+        <span class="eyebrow">Decision 01 · HRM</span>
+        <h3 class="h3">How does HR stop chasing paper?</h3>
+        <p class="body">Leave, payroll and training lived in forms and spreadsheets. All three moved into one system, with an audit trail.</p>
+      </div>
+      <div class="decision-art">
+        <div class="pair">
+          <div class="schematic" style="grid-template-columns:1fr">
+            <div class="sch">
+              <span class="sch-tag sch-tag--bad">Before · paper and Excel</span>
+              <div class="sch-row"><span class="sch-grow">Leave request</span><span class="sch-btn">on paper</span></div>
+              <div class="sch-row"><span class="sch-grow">Payroll</span><span class="sch-btn">Excel</span></div>
+              <div class="sch-row"><span class="sch-grow">Training records</span><span class="sch-btn">filing cabinet</span></div>
+              <div class="sch-foot">No audit trail. Nothing to check afterwards.</div>
+            </div>
+          </div>
+          <div class="schematic" style="grid-template-columns:1fr">
+            <div class="sch">
+              <span class="sch-tag sch-tag--good">After · one HRM module</span>
+              <div class="sch-row"><span class="sch-grow">Leave request</span><span class="sch-btn">request &rarr; approve</span></div>
+              <div class="sch-row"><span class="sch-grow">Payroll</span><span class="sch-btn">runs from records</span></div>
+              <div class="sch-row"><span class="sch-grow">Training</span><span class="sch-btn">tracked per person</span></div>
+              <div class="sch-bar"><strong>Every action</strong><span class="sch-btn sch-btn--solid">audited</span></div>
+              <div class="sch-foot sch-foot--good">Role-based access, notifications, history.</div>
+            </div>
+          </div>
+        </div>
+        <p class="schematic-note">A sketch, not a screenshot.</p>
+      </div>
+    </article>
+
+    <!-- Decision 02 -->
+    <article class="decision decision--mirror">
+      <div class="decision-text">
+        <span class="eyebrow">Decision 02 · Self-service</span>
+        <h3 class="h3">Who does an employee ask for a payslip?</h3>
+        <p class="body">Before: HR, or the branch office. Now attendance, payslips, leave and certificates are self-service, on web and mobile.</p>
+      </div>
+      <div class="decision-art">
+        <figure class="fig">
+          <a href="myra-final-1.png" target="_blank" rel="noopener" title="Open full size"><img src="myra-final-1.png" alt="The Myra Me app sign-in screen: mobile number and password, with the line 'All-in-One Access'" width="1695" height="943" loading="lazy"/></a>
+          <figcaption><b>One login</b>The same account on web and in the app.</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <!-- Decision 03 -->
+    <article class="decision decision--wide">
+      <div class="decision-text">
+        <span class="eyebrow">Decision 03 · Assets</span>
+        <h3 class="h3">How long does an audit take?</h3>
+        <p class="body">Registers and spreadsheets meant days of compiling before every audit. Depreciation is automatic now, and compliance reports are one click.</p>
+      </div>
+      <div class="decision-art">
+        <div class="schematic">
+          <div class="sch">
+            <span class="sch-tag sch-tag--bad">Before · registers</span>
+            <div class="sch-row"><span class="sch-grow">Asset register</span><span class="sch-btn">by hand</span></div>
+            <div class="sch-row"><span class="sch-grow">Depreciation</span><span class="sch-btn">spreadsheet</span></div>
+            <div class="sch-row"><span class="sch-grow">Compliance report</span><span class="sch-btn">days</span></div>
+            <div class="sch-foot">Days of compilation before every audit.</div>
+          </div>
+          <div class="sch">
+            <span class="sch-tag sch-tag--good">After · FAM</span>
+            <div class="sch-row"><span class="sch-grow">Depreciation</span><span class="sch-btn">automatic</span></div>
+            <div class="sch-row"><span class="sch-grow">Asset dashboard</span><span class="sch-btn">real time</span></div>
+            <div class="sch-bar"><strong>Compliance report</strong><span class="sch-btn sch-btn--solid">one click</span></div>
+            <div class="sch-foot sch-foot--good">The board sees the numbers whenever it asks.</div>
+          </div>
+        </div>
+        <p class="schematic-note">A sketch, not a screenshot.</p>
+      </div>
+    </article>
+
+    <div class="note">
+      <p>Screens are from the shipped build.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     05 · OUTCOMES AND LEARNINGS
+     ============================================================ -->
+<section class="sec sec--forest" id="outcomes" aria-labelledby="outcomes-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">05 · Outcomes</span>
+      <h2 class="h2" id="outcomes-title">What changed, what I can&rsquo;t prove</h2>
+      <p class="lede">Three modules in a live ERP. There was no usage analytics to check.</p>
+    </div>
+
+    <div class="block" style="margin-top:0;padding-top:0;border-top:none">
+      <div class="block-head">
+        <span class="block-n">05.1</span>
+        <h3>What shipped</h3>
+      </div>
+      <div class="launches">
+        <div class="launch">
+          <span class="meta">Module 01</span>
+          <p><strong>HRM.</strong> Employee records, leave requests and approvals, payroll inputs and training records, with role-based access and a full audit trail.</p>
+        </div>
+        <div class="launch">
+          <span class="meta">Module 02</span>
+          <p><strong>FAM.</strong> Fixed asset tracking, automatic depreciation, compliance dashboards and one-click reports.</p>
+        </div>
+        <div class="launch">
+          <span class="meta">Module 03</span>
+          <p><strong>Myra Me.</strong> Attendance, payslips, leave, certificates and collections summary, as a web app and a mobile app.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span class="block-n">05.2</span>
+        <h3>Four numbers, and what they measure</h3>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <span class="meta">Scope</span>
+          <b>3<span>&times;</span></b>
+          <p>Modules designed end to end.</p>
+          <small><strong>HRM</strong>, FAM and Myra Me.</small>
+        </div>
+        <div class="metric">
+          <span class="meta">Team</span>
+          <b>18</b>
+          <p>People in the engagement.</p>
+          <small><strong>Design</strong>, Neosys engineering, stakeholders.</small>
+        </div>
+        <div class="metric">
+          <span class="meta">Delivery</span>
+          <b>4<span>mo</span></b>
+          <p>Kickoff to handoff.</p>
+          <small><strong>Three</strong> modules, weekly syncs.</small>
+        </div>
+        <div class="metric">
+          <span class="meta">Process</span>
+          <b>2<span>wks</span></b>
+          <p>Saved on alignment with briefs.</p>
+          <small><strong>One</strong> round of wireframe revisions avoided.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span class="block-n">05.3</span>
+        <h3>What I can&rsquo;t prove</h3>
+      </div>
+      <div class="claims">
+        <ul>
+          <li>Audit prep moving from days to hours is the team&rsquo;s account, not a measured before and after.</li>
+          <li>There is no per-module analytics, so I can&rsquo;t say how often Myra Me is opened or by how many staff.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span class="block-n">05.4</span>
+        <h3>What I learned</h3>
+      </div>
+      <div class="learn">
+        <div class="learn-item">
+          <span class="learn-n">01</span>
+          <h4>Designing for domain-specific users</h4>
+          <p>Cooperative rules, mixed digital literacy and workflows that don&rsquo;t match generic enterprise patterns. You have to learn the domain first.</p>
+        </div>
+        <div class="learn-item">
+          <span class="learn-n">02</span>
+          <h4>Brief-first is a process superpower</h4>
+          <p>Agreeing fields, metrics and workflows in writing before screens removed a whole round of revisions.</p>
+        </div>
+        <div class="learn-item">
+          <span class="learn-n">03</span>
+          <h4>Three modules, one system</h4>
+          <p>Extending a co-designer&rsquo;s system across HR, finance and mobile kept the product feeling like one thing.</p>
+        </div>
+      </div>
+      <div class="note">
+        <span class="meta">What I would change</span>
+        <p>Instrument adoption per module, and test the mobile app on low-end Android phones.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     NEXT / CTA
+     ============================================================ -->
+<div class="next">
+  <div class="wrap">
+    <div class="next-copy">
+      <span class="meta">Next case study</span>
+      <h2 class="next-title">RaraSpace<br/>Internal Platform</h2>
+      <p class="next-sub">Enterprise · Web app · Built from scratch</p>
+    </div>
+    <div class="next-cta">
+      <a href="raraspace.html?embed=1" class="link-btn">View case study
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
 </div>
-</div>
 
-<!-- MY CONTRIBUTION -->
-<section class="my-role-section" id="my-contribution">
- <div class="cs-inner">
-  <span class="section-num">1.0</span>
-  <span class="section-kicker">My Contribution</span>
-  <h2 class="cs-h2">What I<br/>personally owned</h2>
-  <p class="cs-body">Clarity on contribution matters. Here's the exact split between what I owned end-to-end and what the broader team handled across this 18-person, 4-month engagement.</p>
-  <div class="my-role-grid">
-   <div class="my-role-col owned">
-    <h4 class="owned">I owned this</h4>
-    <div class="role-list"><div class="role-item"><span class="role-item-title">Rapid prototyping &amp; user research</span><span class="role-item-desc">Conducted rapid prototyping sessions with NEFSCUN advisors and end users. Ran direct consultations with cooperative staff HR managers and regular employees to map ground-level workflows.</span></div>
-<div class="role-item"><span class="role-item-title">HRM module design</span><span class="role-item-desc">Designed the complete HRM module employee records, leave workflows, payroll, and training tracking from briefs to high-fidelity.</span></div>
-<div class="role-item"><span class="role-item-title">FAM module design</span><span class="role-item-desc">Designed the Financial Assets Management module asset tracking, depreciation, compliance dashboards, and automated reporting.</span></div>
-<div class="role-item"><span class="role-item-title">Myra Me App design</span><span class="role-item-desc">Designed the employee self-service web and mobile app attendance, payslips, leave applications, certificates, and collections summary.</span></div>
-<div class="role-item"><span class="role-item-title">Brief-first design methodology</span><span class="role-item-desc">Led with detailed content briefs documenting data fields, metrics, and workflows before designing eliminating an entire round of wireframe revisions.</span></div>
-<div class="role-item"><span class="role-item-title">Design system consistency</span><span class="role-item-desc">Ensured all three modules adhered to Myra's existing design system, maintaining visual and interaction consistency across the platform.</span></div>
-</div>
-    <div class="tools-strip"><span class="tool-tag">Figma</span><span class="tool-tag">Rapid prototyping</span><span class="tool-tag">User consultations</span><span class="tool-tag">Content briefs</span></div>
-   </div>
-   <div class="my-role-col team">
-    <h4 class="team">The team handled this</h4>
-    <div class="role-list"><div class="role-item"><span class="role-item-title">Co-designer (core system)</span><span class="role-item-desc">Established the original Myra ERP design system, core module layouts, and visual language before the three new modules started. I built on this foundation to ensure consistency across all surfaces.</span></div>
-<div class="role-item"><span class="role-item-title">NEFSCUN advisors</span><span class="role-item-desc">Provided domain expertise on cooperative-specific HR and financial workflows, ensuring regulatory compliance and operational relevance.</span></div>
-<div class="role-item"><span class="role-item-title">Neosys development team</span><span class="role-item-desc">Handled frontend and backend implementation. Weekly syncs ensured timely delivery and smooth collaboration across the 4-month timeline.</span></div>
-<div class="role-item"><span class="role-item-title">Product &amp; business stakeholders</span><span class="role-item-desc">Defined module scope, prioritised features, and validated designs through iterative walkthrough sessions.</span></div>
-</div>
-   </div>
-  </div>
- </div>
-</section>
-
-<!-- ============================================================ 01 OVERVIEW -->
-<section class="cs-section" id="overview">
- <div class="cs-inner">
-  <div class="two-col">
-   <div>
-    <span class="section-num">2.0</span>
-    <span class="section-kicker">Project Overview</span>
-    <h2 class="cs-h2">Technology for<br/>Nepal's<br/>cooperatives.</h2>
-    <p class="cs-body">Myra is a cloud-based, modular ERP platform designed specifically to address the technological needs of savings and credit cooperatives and related organizations across Nepal fully digitalizing cooperative processes to improve transparency, efficiency, and user experience.</p>
-    <p class="cs-body">I was brought in to design three new subscription-based modules introduced after the initial core system was in place: the <strong>HRM module</strong> (employee management), the <strong>FAM module</strong> (financial assets), and the <strong>Myra Me App</strong> (employee self-service web and mobile app).</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:24px">
-     <span style="font-size:11px;color:var(--gray2);padding:4px 12px;border-radius:2px">ERP</span>
-     <span style="font-size:11px;color:var(--gray2);padding:4px 12px;border-radius:2px">Enterprise App</span>
-     <span style="font-size:11px;color:var(--gray2);padding:4px 12px;border-radius:2px">Data Processing</span>
-     <span style="font-size:11px;color:var(--gray2);padding:4px 12px;border-radius:2px">Nepal</span>
-    </div>
-   </div>
-   <div>
-    <span class="section-num">&nbsp;</span>
-    <span class="section-kicker">The Problem</span>
-    <h2 class="cs-h2">Manual processes<br/>at scale<br/>don't work.</h2>
-    <p class="cs-body">As Myra ERP expanded beyond its legacy core modules, savings and credit cooperatives faced increasing operational complexity manual HR and finance processes led to data inaccuracies, delayed reporting, and fragmented employee experiences.</p>
-    <div class="highlight-box">
-     <p><strong>The gap:</strong> no unified place for employees to access attendance, payslips, leave, or training records, and manual workflows that couldn’t scale across Nepal’s cooperative sector.</p>
-    </div>
-   </div>
-  </div>
- </div>
-</section>
-
-<!-- ============================================================ 06 DESIGN DECISIONS -->
-<section class="cs-section dark" id="decisions">
- <div class="cs-inner">
-  <span class="section-num">3.0</span>
-  <span class="section-kicker">Key Design Decisions</span>
-  <h2 class="cs-h2">The decisions<br/>that mattered</h2>
-  <div class="decision-list" role="list">
-   <div class="decision-item" role="listitem">
-    <div class="decision-before">
-     <span class="dec-label">Before</span>
-     <h4>HR processes lived in spreadsheets and paper forms</h4>
-     <p>Leave applications were submitted in writing, payroll was calculated manually in Excel, and training records existed only in physical files causing delays, errors, and no audit trail.</p>
-    </div>
-    <div class="decision-arrow-col" aria-hidden="true">→</div>
-    <div class="decision-after">
-     <span class="dec-label after">After</span>
-     <h4>Unified HRM module with automated workflows</h4>
-     <p>Leave applications, approvals, payroll processing, and training records all in one system with role-based access, automated notifications, and a full audit trail for every action.</p>
-    </div>
-   </div>
-   <div class="decision-item" role="listitem">
-    <div class="decision-before">
-     <span class="dec-label">Before</span>
-     <h4>Employees needed to go through HR for everything</h4>
-     <p>Checking a payslip meant asking HR. Verifying leave balance meant calling the branch office. Employees had no self-service access to their own records.</p>
-    </div>
-    <div class="decision-arrow-col" aria-hidden="true">→</div>
-    <div class="decision-after">
-     <span class="dec-label after">After</span>
-     <h4>Myra Me App self-service in their pocket</h4>
-     <p>Every employee can check attendance, download payslips, apply for leave, access training certificates, and view their collection summary directly from the mobile app, anytime.</p>
-    </div>
-   </div>
-   <div class="decision-item" role="listitem">
-    <div class="decision-before">
-     <span class="dec-label">Before</span>
-     <h4>Financial asset tracking was entirely manual</h4>
-     <p>Fixed assets were tracked in registers, depreciation was calculated on spreadsheets, and compliance reports required days of manual compilation before every audit.</p>
-    </div>
-    <div class="decision-arrow-col" aria-hidden="true">→</div>
-    <div class="decision-after">
-     <span class="dec-label after">After</span>
-     <h4>FAM module real-time financial intelligence</h4>
-     <p>Automated depreciation, real-time asset dashboards, and one-click compliance reports. Audit preparation reduced from days to hours. Full visibility for cooperative boards at any time.</p>
-    </div>
-   </div>
-   <div class="decision-item" role="listitem">
-    <div class="decision-before">
-     <span class="dec-label">Before</span>
-     <h4>Brief-first was unconventional for the team</h4>
-     <p>The team expected traditional lo-fi wireframes as a first deliverable. Starting with detailed content briefs instead risked misalignment on process.</p>
-    </div>
-    <div class="decision-arrow-col" aria-hidden="true">→</div>
-    <div class="decision-after">
-     <span class="dec-label after">After</span>
-     <h4>Briefs accelerated alignment by 2 weeks</h4>
-     <p>By documenting every data field, metric, and workflow decision in writing first, stakeholder reviews became more focused and actionable eliminating a full round of wireframe revisions.</p>
-    </div>
-   </div>
-  </div>
- </div>
-</section>
-
-<!-- ============================================================ 07 FINAL DESIGN -->
-<section class="cs-section" id="final">
- <div class="cs-inner">
-  <span class="section-num">4.0</span>
-  <span class="section-kicker">Validating · Final Design</span>
-  <h2 class="cs-h2">The final<br/>iteration</h2>
-  <p class="cs-body">Validated through walkthrough sessions with product managers, developers, and the Neosys team. Weekly syncs with the Neosys team and customers gathered focused feedback rework was handled professionally without compromising design quality.</p>
-  <div class="final-design-grid" role="list">
-
-   <!-- Final Design 1 -->
-   <div class="final-design-item" role="listitem">
-    <img src="myra-final-1.png" alt="Myra final design Dashboard overview" class="final-design-img" />
-   </div>
-
-   <!-- Final Design 2 -->
-   <div class="final-design-item" role="listitem">
-    <img src="myra-final-2.png" alt="Myra final design Module screens" class="final-design-img" />
-   </div>
-
-  </div>
- </div>
-</section>
-
-<!-- ============================================================ 08 METRICS -->
-<section class="cs-section darker" id="outcomes">
- <div class="cs-inner">
-  <span class="section-num">5.0</span>
-  <span class="section-kicker orange">Outcomes &amp; Impact</span>
-  <h2 class="cs-h2">The results</h2>
-  <p class="cs-body">Three modules shipped into a live ERP, replacing manual HR, finance, and employee self-service workflows across Nepal's cooperative sector.</p>
-  <div class="metrics-grid" role="list">
-   <div class="metric-item" role="listitem">
-    <span class="metric-num">3<span>×</span></span>
-    <span class="metric-label">Modules designed end-to-end</span>
-   </div>
-   <div class="metric-item" role="listitem">
-    <span class="metric-num">18<span>+</span></span>
-    <span class="metric-label">Team members collaborated</span>
-   </div>
-   <div class="metric-item" role="listitem">
-    <span class="metric-num">4<span>mo</span></span>
-    <span class="metric-label">Full design timeline</span>
-   </div>
-   <div class="metric-item" role="listitem">
-    <span class="metric-num"><i data-lucide="trending-up" style="width:40px;height:40px"></i></span>
-    <span class="metric-label">Higher efficiency &amp; satisfaction</span>
-   </div>
-  </div>
- </div>
-</section>
-
-<!-- ============================================================ 09 REFLECTION -->
-<section class="cs-section dark" id="reflection">
- <div class="cs-inner">
-  <span class="section-num">6.0</span>
-  <span class="section-kicker">Reflection</span>
-  <h2 class="cs-h2">What I learned</h2>
-
-    <div class="reflection-grid" role="list">
-<div class="reflection-card" role="listitem">
-    <h4>Designing for domain-specific users</h4>
-    <p>Nepal's cooperative sector has unique regulatory requirements, mixed digital literacy, and workflows that don't map to typical enterprise UX patterns. This project taught me how deeply you need to understand a domain before designing for it and why direct user consultation with HR managers and branch staff was non-negotiable.</p>
-   </div>
-<div class="reflection-card" role="listitem">
-    <h4>Brief-first is a process superpower</h4>
-    <p>Leading with detailed content briefs instead of lo-fi wireframes proved faster and more effective for a team of 18. By aligning on data fields, metrics, and workflows in writing first, I eliminated an entire round of revisions and accelerated the overall delivery timeline significantly.</p>
-   </div>
-    </div>
-  </div>
-</section>
-
-<!-- NEXT PROJECT -->
-<div class="next-project">
- <div class="next-inner">
-  <div>
-   <span class="next-label">Next Case Study</span>
-   <h2 class="next-title">Raraspace<br/>EMS</h2>
-   <p style="font-size:14px;color:var(--gray);margin-top:10px;font-weight:300">Enterprise · Web App · 100% Efficiency Improvement</p>
-  </div>
-  <a href="raraspace.html?embed=1" class="next-cta">
-   View Case Study
-   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-  </a>
- </div>
-</div>
-
-<!-- CTA -->
-<section class="cta-section" aria-labelledby="cta-title">
-  <div class="cta-inner">
+<section class="cta" aria-labelledby="cta-title">
+  <div class="wrap">
     <div class="cta-head">
-      <span class="cta-eyebrow">Next step</span>
+      <span class="meta">Next step</span>
       <h2 id="cta-title">Want the full story?</h2>
     </div>
     <div class="cta-body">
-      <p>The outcome is only half of it. The trade-offs, the rejected directions, and the decisions behind this project are where the real work lives. I&rsquo;m happy to walk you through them.</p>
+      <p>The detail behind these decisions is easier to talk through than to read. Happy to walk you through it.</p>
       <div class="cta-actions">
         <a href="mailto:dikshyabc01@gmail.com" class="btn-primary" onclick="showToast(event)">Let&rsquo;s connect</a>
-        <a href="work" target="_top" class="cta-link">View all work <span aria-hidden="true">→</span></a>
+        <a href="work" target="_top" class="cta-link">View all work <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
   </div>
@@ -810,20 +1234,35 @@ footer p{font-size:12px;color:var(--gray2)}
 </main>
 
 <footer role="contentinfo">
- <a class="footer-logo" href="home" target="_top">Dikshya BC</a>
- <p>© 2026 · UI/UX Designer</p>
- <a href="work" target="_top" style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--orange)'" onmouseout="this.style.color='var(--gray)'">← All Work</a>
+  <div class="footer-inner">
+    <a class="footer-logo" href="home" target="_top">Dikshya BC</a>
+    <p>© 2026 · UI/UX Designer</p>
+    <a class="footer-link" href="work" target="_top">← All work</a>
+  </div>
 </footer>
 
 <script>
-if(window.location.search.indexOf('embed=1')!==-1){
- document.documentElement.classList.add('embed-view');
+// reading progress
+window.addEventListener('scroll', () => {
+  const max = document.body.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+}, { passive: true });
+
+// toast (copies email address)
+function showToast(e) {
+  e.preventDefault();
+  navigator.clipboard.writeText('dikshyabc01@gmail.com').catch(() => {});
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
 }
-try { lucide.createIcons(); } catch(e) {}
-window.addEventListener('scroll',()=>{const p=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;document.getElementById('progress').style.width=p+'%';},{passive:true});
-const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('revealed')})},{threshold:.07});
-document.querySelectorAll('.tldr-bar,.module-card,.research-card,.flow-card,.pain-item,.decision-item,.final-design-item,.metric-item,.reflection-card').forEach(el=>obs.observe(el));
-function showToast(e){e.preventDefault();navigator.clipboard.writeText('dikshyabc01@gmail.com').catch(()=>{});const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
+
+// embedded inside the portfolio: drop the shell chrome
+(function () {
+  if (window.location.search.indexOf('embed=1') !== -1) {
+    document.documentElement.classList.add('embed-view');
+  }
+})();
 </script>
 </body>
 </html>

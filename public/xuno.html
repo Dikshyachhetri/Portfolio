@@ -3,388 +3,705 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Xuno (R2PX): Case Study · Dikshya</title>
-<meta name="description" content="Case study: Xuno R2PX cross-border remittance platform. UI/UX design by Dikshya connecting USA and Nepal through transparent, NRB-regulated money transfers."/>
+<title>Xuno (R2PX) · Cross-border request-to-pay | Case study · Dikshya</title>
+<meta name="description" content="Case study: Xuno (R2PX), the request-to-pay remittance platform for US to Nepal transfers. Bank buying rate on screen, IME Pay and connectIPS settlement, and one status line. Six months, a 12-person team."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet"/>
 <style>
+/* ============================================================
+   Xuno case study · design tokens + component system
+   Narrative structure: 00 intro · 01 problem · 02 research
+   03 ideation · 04 design · 05 outcomes
+   ============================================================ */
+
+/* ---- tokens ---- */
 :root{
-  --bg:#f3f2ea;--bg2:#eae8dd;--bg3:#e3e0d3;--bg4:#d9d6c8;
-  --orange:#4d640a;--orange2:#4a5c14;
-  --green:#0a7d4f;--green2:#10b981;--green-light:rgba(10,125,79,.15);
-  --white:#2c2c2c;--gray:#535353;--gray2:#8a8f7c;--gray3:#a39f8f;
-  --success:#22c55e;--border:rgba(65,86,0,.18);--border2:rgba(65,86,0,.3);
-  --ease:cubic-bezier(.16,1,.3,1);--dur-fast:180ms;--dur-mid:320ms;--dur-slow:700ms;
+  --paper:#f3f2ea;
+  --paper-2:#eae8dd;
+  --paper-3:#e3e0d3;
+  --forest:#1e2605;
+
+  --ink:#2c2c2c;
+  --ink-2:#3a3d34;
+  --ink-3:#4f5145;
+  --ink-4:#5e6152;
+
+  --line:rgba(65,86,0,.16);
+  --line-2:rgba(65,86,0,.26);
+
+  --accent:#4d640a;
+  --accent-ink:#3d4d06;
+  --teal:#0d6b5e;
+  --clay:#8a4526;
+
+  --container:1160px;
+  --gutter:clamp(20px,3.6vw,32px);
+  --col-gap:24px;
+  --sec-y:clamp(72px,7.2vw,104px);
+
+  --r:8px;
+  --r-lg:12px;
+  --shadow:0 18px 44px -28px rgba(35,46,5,.5);
+
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
 }
+
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'DM Sans',sans-serif;background-color:var(--bg);background-image:linear-gradient(to right,rgba(65,86,0,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(65,86,0,.07) 1px,transparent 1px);background-size:96px 96px;color:var(--white);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-.skip-link{position:fixed;top:-100px;left:16px;z-index:10000;background:var(--orange);color:#fff;padding:10px 18px;border-radius:2px;font-size:11px;text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:top .2s}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.6;
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(to right,rgba(65,86,0,.055) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(65,86,0,.055) 1px,transparent 1px);
+  background-size:96px 96px;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.skip-link{
+  position:fixed;top:-100px;left:16px;z-index:999;background:var(--accent);color:#fff;
+  padding:10px 18px;border-radius:2px;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;text-decoration:none;transition:top .2s;
+}
 .skip-link:focus{top:16px}
-:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:2px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#progress{position:fixed;top:60px;left:0;height:2px;width:0;background:var(--accent);z-index:99;transition:width .1s linear}
 
-#progress{position:fixed;top:60px;left:0;height:2px;background:var(--green2);z-index:99;width:0%;transition:width .1s linear}
+/* ---- layout: one container, one 12-column grid ---- */
+.wrap{
+  width:100%;
+  max-width:var(--container);
+  margin-inline:auto;
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);
+  align-items:start;
+}
+.wrap > *{grid-column:1/-1;min-width:0}
 
-nav{position:fixed;top:0;left:0;right:0;z-index:100;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 48px;height:60px;border-bottom:1px solid var(--border);background:rgba(243,242,234,.88);backdrop-filter:blur(18px)}
-.nav-logo{font-family:'Playfair Display',Georgia,serif;font-size:20px;letter-spacing:3px;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:10px;justify-self:start}
-.nav-logo-dot{width:9px;height:9px;background:var(--orange);border-radius:50%;animation:navpulse 3s ease-in-out infinite}
-@keyframes navpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
-.nav-links{display:flex;align-items:center;gap:36px;list-style:none;justify-self:center}
-.nav-links a{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);text-decoration:none;transition:color var(--dur-fast);position:relative;padding-bottom:4px}.nav-links a::after{content:'';position:absolute;bottom:0;left:0;width:0;height:1.5px;background:var(--orange);transition:width var(--dur-mid) var(--ease);border-radius:1px}
-.nav-links a:hover{color:var(--white)}.nav-links a:hover::after{width:100%}.nav-links a.active{color:var(--white)}.nav-links a.active::after{width:100%}
-.nav-cta{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--orange);border:1px solid var(--orange);padding:8px 22px;border-radius:2px;text-decoration:none;transition:background var(--dur-fast),color var(--dur-fast),box-shadow var(--dur-fast)}
-.nav-cta:hover{background:var(--orange);color:#fff;box-shadow:0 0 20px rgba(74,92,20,.25)}
-.nav-hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px}
-.nav-hamburger span{display:block;width:22px;height:1.5px;background:var(--white);transition:transform var(--dur-mid) var(--ease),opacity var(--dur-fast)}
-.nav-right{display:flex;align-items:center;gap:12px;justify-self:end}
-.nav-drawer{display:none;position:fixed;top:60px;left:0;right:0;height:400px;background:var(--bg);border-bottom:1px solid var(--border);padding:48px;flex-direction:column;gap:24px;z-index:99;overflow-y:auto}
-.nav-drawer a{font-family:'Playfair Display',Georgia,serif;font-size:36px;letter-spacing:3px;color:var(--gray);text-decoration:none;transition:color var(--dur-fast)}
-.nav-drawer a:hover{color:var(--orange)}
-.nav-drawer.open{display:flex}
+.sec{padding:var(--sec-y) var(--gutter)}
+.sec--paper{background:var(--paper)}
+.sec--beige{background:var(--paper-2);border-block:1px solid var(--line)}
+.sec--forest{background:var(--forest);color:var(--paper)}
 
-@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+/* ---- type scale ---- */
+.eyebrow{
+  display:block;
+  font-size:11.5px;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:18px;
+}
+.eyebrow--muted{color:var(--ink-4)}
+.sec--forest .eyebrow{color:#d5deb4}
 
-/* ============================================================
-   HERO
-   ============================================================ */
-.cs-hero{display:flex;flex-direction:column;justify-content:flex-end;padding:80px 48px 80px;position:relative;overflow:hidden}
-.cs-hero-bg{position:absolute;inset:0;background:linear-gradient(135deg,#56671a 0%,#41500b 50%,#163025 100%);z-index:0}
-.cs-hero-grid{position:absolute;inset:0;z-index:0;background-image:linear-gradient(rgba(255,255,255,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.02) 1px,transparent 1px);background-size:80px 80px;mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent)}
-.cs-hero-glow{position:absolute;top:-60px;right:-80px;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,.07) 0%,transparent 65%);pointer-events:none;animation:glow 9s ease-in-out infinite alternate;z-index:0}
-@keyframes glow{from{transform:scale(1)}to{transform:scale(1.3) translate(-30px,20px)}}
-.cs-hero-content{position:relative;z-index:1;max-width:1200px;margin:0 auto;width:100%}
-.cs-hero-content::before{content:"";position:absolute;right:-20px;top:50%;transform:translateY(-50%);width:380px;height:340px;background:radial-gradient(circle at 55% 45%,rgba(16,185,129,.06) 0%,transparent 50%),radial-gradient(circle at 60% 55%,rgba(16,185,129,.04) 0%,transparent 50%);border-radius:50%;pointer-events:none;z-index:-1}
+.h2{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(32px,3.6vw,46px);
+  line-height:1.07;
+  letter-spacing:-.018em;
+  color:var(--ink);
+}
+.sec--forest .h2{color:var(--paper)}
 
-.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:32px;opacity:0;animation:fadeUp .6s var(--ease) forwards 100ms}
-.breadcrumb a,.breadcrumb span{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);text-decoration:none;transition:color var(--dur-fast)}
-.breadcrumb a:hover{color:var(--green2)}
-.breadcrumb .sep{color:var(--gray3)}
-.cs-hero-meta{display:flex;align-items:center;gap:12px;margin-bottom:24px;opacity:0;animation:fadeUp .6s var(--ease) forwards 200ms;flex-wrap:wrap}
-.cs-chip{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--white);border:1px solid rgba(255,255,255,.2);padding:5px 14px;border-radius:100px}
-.cs-chip.active{background:var(--green-light);border-color:rgba(10,125,79,.5);color:var(--green2)}
-.visit-hero-link{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--green2);text-decoration:none;display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border:1.5px solid rgba(16,185,129,.35);border-radius:4px;background:rgba(16,185,129,.07);transition:background var(--dur-fast),color var(--dur-fast),border-color var(--dur-fast),transform var(--dur-fast);font-family:'DM Sans',sans-serif;font-weight:500}
-.visit-hero-link:hover{background:rgba(16,185,129,.15);border-color:var(--green2);color:var(--green2);transform:translateY(-1px)}
-.visit-hero-link svg{width:15px;height:15px;transition:transform var(--dur-mid) var(--ease)}
-.visit-hero-link:hover svg{transform:translateX(4px)}
-.cs-hero h1{font-family:'Playfair Display',Georgia,serif;font-style:normal;font-weight:400;font-size:clamp(44px,7vw,100px);letter-spacing:-1px;line-height:.92;color:var(--white);margin-bottom:28px;opacity:0;animation:fadeUp .8s var(--ease) forwards 300ms}
-.cs-hero h1 em{font-style:normal;color:var(--green2)}
-.cs-hero-tagline{font-size:18px;color:#62665a;font-weight:300;max-width:560px;line-height:1.75;margin-bottom:48px;opacity:0;animation:fadeUp .6s var(--ease) forwards 450ms}
+.h3{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(21px,2.1vw,27px);
+  line-height:1.2;
+  letter-spacing:-.012em;
+  color:var(--ink);
+}
+.sec--forest .h3{color:var(--paper)}
 
-.cs-hero-art{position:absolute;right:-12px;top:110px;z-index:2;pointer-events:none;opacity:0;animation:fadeUp 1s var(--ease) forwards 800ms}.cs-hero-art svg{width:clamp(260px,32vw,420px);height:auto;display:block;filter:drop-shadow(0 0 60px rgba(0,0,0,.5))}
-@media(max-width:900px){.cs-hero-art{display:none}}
+.lede{font-size:17px;line-height:1.7;color:var(--ink-2)}
+.body{font-size:16px;line-height:1.72;color:var(--ink-2)}
+.body + .body{margin-top:16px}
+.body strong{font-weight:600;color:var(--ink)}
+.small{font-size:14px;line-height:1.68;color:var(--ink-3)}
+.meta{font-size:11px;letter-spacing:.13em;text-transform:uppercase;line-height:1.5;color:var(--ink-4)}
+.sec--forest .body,.sec--forest .lede{color:rgba(246,244,234,.84)}
+.sec--forest .body strong{color:var(--paper)}
+.sec--forest .small,.sec--forest .meta{color:rgba(246,244,234,.66)}
 
-/* NDA note */
-.nda-note{display:flex;gap:12px;align-items:flex-start;background:rgba(77,100,10,.06);border:1px solid rgba(77,100,10,.2);border-radius:6px;padding:16px 20px;max-width:620px;margin-bottom:40px;opacity:0;animation:fadeUp .6s var(--ease) forwards 530ms}
-.nda-note svg{color:var(--orange);flex-shrink:0;margin-top:2px}
-.nda-note p{font-size:13px;color:#62665a;line-height:1.65;font-style:italic}
+/* section head: heading left, lede right */
+.head{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);
+  row-gap:20px;
+  align-items:start;
+  margin-bottom:clamp(32px,3.2vw,44px);
+}
+.head .eyebrow{grid-column:1/-1;margin-bottom:0}
+.head .h2{grid-column:1/span 6}
+.head .lede{grid-column:7/span 6;max-width:46ch}
+.head--stack .h2,.head--stack .lede{grid-column:1/-1}
+.head--stack .lede{max-width:62ch}
 
-.cs-quick-stats{display:flex;gap:0;border:1px solid var(--border);width:fit-content;flex-wrap:wrap;opacity:0;animation:fadeUp .6s var(--ease) forwards 600ms}
-.cs-stat{padding:16px 32px;border-right:1px solid var(--border)}
-.cs-stat:last-child{border-right:none}
-.cs-stat-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);display:block;margin-bottom:4px}
-.cs-stat-val{font-size:15px;color:var(--white);font-weight:400}
+/* ---- hero ---- */
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(36px,4.6vw,60px) var(--gutter) clamp(112px,12vw,168px);
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,#56671a 0%,#41500b 52%,#232e05 100%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 85% 80% at 50% 45%,#000,transparent);
+}
+.hero .wrap{position:relative;z-index:1}
 
-.cs-scroll-cue{position:absolute;bottom:32px;right:48px;z-index:1;display:flex;align-items:center;gap:10px;opacity:0;animation:fadeUp .6s var(--ease) forwards 750ms}
-.cs-scroll-cue span{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2)}
-.cs-scroll-btn{width:34px;height:34px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gray2);animation:bob 2.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+.crumbs{
+  grid-column:1/-1;
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(246,244,234,.72);
+  margin-bottom:clamp(28px,3vw,40px);
+}
+.crumbs a{text-decoration:none;transition:color .18s}
+.crumbs a:hover{color:#fff}
+.crumbs .sep{color:rgba(246,244,234,.36)}
 
+.hero-copy{grid-column:1/span 7;min-width:0}
+.chips{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(219,227,186,.95);
+  margin-bottom:22px;
+}
+.chips .dot{color:rgba(246,244,234,.32)}
 
+.hero-title{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(38px,4.5vw,62px);
+  line-height:1.05;
+  letter-spacing:-.022em;
+  color:#f4f2ea;
+  max-width:19ch;
+}
+.hero-title em{font-style:normal;color:#dbe3ba}
 
-/* ============================================================
-   SCREENSHOTS SHOWCASE
-   ============================================================ */
-.screens-bar{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:56px 48px;position:relative;overflow:hidden}
-.screens-bar::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 50% 70% at 50% 50%,rgba(16,185,129,.04) 0%,transparent 70%)}
-.screens-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
-.screens-label{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);margin-bottom:20px;text-align:center}
-.screens-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:20px}
-.screen-frame{border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.1);}
-.screen-chrome{height:26px;background:#1a1a1a;display:flex;align-items:center;padding:0 12px;gap:6px}
-.sc-dot{width:8px;height:8px;border-radius:50%}
-@media(max-width:900px){.screens-bar{padding:32px 24px}.screens-grid{grid-template-columns:1fr}}
+.product{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  margin-top:clamp(26px,3vw,34px);
+  padding-top:20px;
+  border-top:1px solid rgba(246,244,234,.2);
+}
+.product-name{font-size:15.5px;font-weight:600;letter-spacing:.01em;color:#f4f2ea}
+.product-desc{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:rgba(246,244,234,.62)}
+.visit{
+  margin-left:auto;
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:12.5px;font-weight:500;letter-spacing:.04em;
+  color:#eef1dc;text-decoration:none;
+  border:1px solid rgba(219,227,186,.45);
+  background:rgba(219,227,186,.08);
+  border-radius:6px;padding:11px 18px;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.visit:hover{background:rgba(219,227,186,.2);border-color:#dbe3ba;color:#fff;transform:translateY(-1px)}
+.visit svg{width:14px;height:14px;transition:transform .24s var(--ease)}
+.visit:hover svg{transform:translateX(3px)}
 
-/* ============================================================
-   SECTIONS
-   ============================================================ */
-.cs-section{padding:96px 48px;border-bottom:1px solid var(--border)}
-.cs-section.dark{background:var(--bg2)}
-.cs-section.darker{background:#0b0b0b}
-.cs-inner{max-width:1200px;margin:0 auto}
-.section-kicker{display:block;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#0b7a4a;margin-bottom:16px}
-.section-kicker.orange{color:var(--orange)}
-.section-num{display:block;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gray2);margin-bottom:6px}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
-.two-col-wide{display:grid;grid-template-columns:300px 1fr;gap:80px;align-items:start}
-.cs-h2{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,5vw,64px);letter-spacing:-1px;line-height:.95;color:var(--white);margin-bottom:16px}
-.cs-h3{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(20px,2.5vw,30px);letter-spacing:-0.5px;color:var(--white);margin-bottom:12px}
-.cs-body{font-size:16px;color:#44473d;font-weight:300;line-height:1.85;max-width:60ch}
-.cs-body strong{color:var(--white);font-weight:400}
-.cs-body+.cs-body{margin-top:16px}
-.highlight-box{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--green2);padding:24px 28px;border-radius:0 4px 4px 0;margin-top:24px}
-.highlight-box p{font-size:15px;color:#3f4239;line-height:1.75;font-weight:300}
-.highlight-box strong{color:var(--white);font-weight:400}
+.hero-lede{
+  grid-column:1/span 7;
+  margin-top:26px;
+  font-size:16px;line-height:1.72;
+  color:rgba(246,244,234,.8);
+  max-width:56ch;
+}
 
-/* Tags */
-.tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
-.tag{font-size:11px;color:var(--gray2);border:1px solid var(--border);padding:4px 12px;border-radius:2px}
+.facts{
+  grid-column:9/span 4;
+  grid-row:2 / span 3;
+  display:flex;flex-direction:column;gap:1px;
+  background:rgba(246,244,234,.18);
+  border:1px solid rgba(246,244,234,.22);
+  border-radius:var(--r);
+  overflow:hidden;
+}
+.facts > div{background:rgba(246,244,234,.055);padding:13px 18px;display:flex;flex-direction:column;gap:4px}
+.facts dt{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(246,244,234,.68)}
+.facts dd{font-size:15px;font-weight:500;line-height:1.35;color:#f4f2ea}
 
-/* ============================================================
-   COMPETITOR GRID
-   ============================================================ */
-.competitor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:32px}
-.comp-tag{background:var(--bg);padding:18px 10px;text-align:center;opacity:0;transform:translateY(12px);transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease)}
-.comp-tag.revealed{opacity:1;transform:translateY(0)}
-.comp-tag:nth-child(1){transition-delay:0ms}.comp-tag:nth-child(2){transition-delay:40ms}.comp-tag:nth-child(3){transition-delay:80ms}
-.comp-tag:nth-child(4){transition-delay:120ms}.comp-tag:nth-child(5){transition-delay:160ms}.comp-tag:nth-child(6){transition-delay:200ms}
-.comp-tag:nth-child(7){transition-delay:240ms}.comp-tag:nth-child(8){transition-delay:280ms}.comp-tag:nth-child(9){transition-delay:320ms}
-.comp-tag:nth-child(10){transition-delay:360ms}.comp-tag:nth-child(11){transition-delay:400ms}
-.comp-tag span{font-size:12px;color:#666a5e;font-family:'DM Sans,sans-serif'}
-.competitor-note{font-size:12px;color:var(--gray2);margin-top:14px;font-family:'DM Sans',sans-serif;letter-spacing:.5px}
+/* ---- product frame that breaks out of the hero band ---- */
+.showcase{background:var(--paper);position:relative;z-index:2}
+.showcase .wrap{margin-top:calc(-1 * clamp(80px,10vw,148px))}
+.frame{
+  border:1px solid var(--line-2);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+  background:var(--paper-3);
+  box-shadow:var(--shadow);
+}
+.frame img{width:100%}
+.chrome{
+  display:flex;align-items:center;gap:14px;
+  height:42px;padding:0 18px;
+  background:#e9e6d9;border-bottom:1px solid rgba(65,86,0,.16);
+}
+.dots{display:flex;gap:6px;flex-shrink:0}
+.dots span{width:9px;height:9px;border-radius:50%}
+.dots span:nth-child(1){background:rgba(163,84,47,.45)}
+.dots span:nth-child(2){background:rgba(160,140,40,.42)}
+.dots span:nth-child(3){background:rgba(77,100,10,.38)}
+.url{
+  flex:1;max-width:360px;height:24px;border-radius:12px;
+  background:rgba(255,255,255,.62);border:1px solid rgba(65,86,0,.12);
+  display:flex;align-items:center;padding:0 12px;
+  font-size:11px;letter-spacing:.02em;color:var(--ink-4);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-left:auto;white-space:nowrap}
+.live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.frame figcaption{
+  display:flex;gap:18px;align-items:baseline;
+  padding:15px 20px;border-top:1px solid var(--line);
+  background:var(--paper);
+}
+.frame figcaption span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.frame figcaption p{font-size:13.5px;line-height:1.6;color:var(--ink-3);margin:0}
 
-/* ============================================================
-   PAIN POINTS
-   ============================================================ */
-.pain-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:48px}
-.pain-item{background:var(--bg);opacity:0;transform:translateY(20px);transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);display:flex;flex-direction:column;height:100%}
-.pain-item.revealed{opacity:1;transform:translateY(0)}
-.pain-item:nth-child(1){transition-delay:0ms}.pain-item:nth-child(2){transition-delay:80ms}.pain-item:nth-child(3){transition-delay:160ms}.pain-item:nth-child(4){transition-delay:240ms}
-.pain-top{padding:36px 28px 28px;background:var(--bg2);border-bottom:1px solid var(--border);flex:1}
-.pain-num{font-family:'DM Sans',sans-serif;font-size:64px;color:rgba(10,125,79,.2);line-height:1;margin-bottom:12px}
-.pain-top h4{font-size:15px;font-weight:400;color:var(--white);line-height:1.4}
-.arrow-down{display:flex;align-items:center;justify-content:center;padding:12px;color:var(--gray2)}
-.pain-solution{padding:24px 28px;background:#0a4733;flex:1;display:flex;flex-direction:column;justify-content:center}
-.pain-solution .sol-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:10px;display:block}
-.pain-solution p{font-size:13px;color:rgba(255,255,255,.8);line-height:1.6}
-.pain-solution strong{color:#fff}
+/* ---- 01 problem ---- */
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;
+  margin:0 0 32px;
+}
+.body + .stats{margin-top:28px}
+.stat{background:var(--paper-3);padding:24px 22px 22px}
+.stat b{
+  display:block;font-size:clamp(28px,3vw,36px);font-weight:400;line-height:1;
+  letter-spacing:-.02em;color:var(--accent);margin-bottom:12px;
+  font-variant-numeric:tabular-nums;
+}
+.stat span{display:block;font-size:13px;line-height:1.55;color:var(--ink-3);max-width:22ch}
 
-/* ============================================================
-   RESEARCH
-   ============================================================ */
-.research-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:48px}
-.research-card{background:var(--bg2);padding:32px 28px;opacity:0;transform:translateY(16px);transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease)}
-.research-card.revealed{opacity:1;transform:translateY(0)}
-.research-card:nth-child(1){transition-delay:0ms}.research-card:nth-child(2){transition-delay:80ms}.research-card:nth-child(3){transition-delay:160ms}
-.research-icon{margin-bottom:16px;color:var(--green2)}.research-icon svg{width:28px;height:28px}
-.research-card h4{font-size:16px;font-weight:500;color:var(--white);margin-bottom:10px}
-.research-card p{font-size:14px;color:var(--gray);line-height:1.7}
+/* ---- notes and quotes ---- */
+.note{
+  margin-top:clamp(24px,2.6vw,32px);
+  padding:20px 24px;
+  border:1px dashed rgba(65,86,0,.3);
+  border-radius:var(--r);
+  background:rgba(77,100,10,.035);
+}
+.note p{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:72ch}
+.note .meta{display:block;margin-bottom:8px;color:var(--accent)}
+.stats + .note{margin-top:0}
+.sec--forest .note{background:rgba(246,244,234,.06);border-color:rgba(213,222,180,.32)}
+.sec--forest .note p{color:rgba(246,244,234,.84)}
+.sec--forest .note .meta{color:#d5deb4}
 
-/* ============================================================
-   REFLECTION
-   ============================================================ */
-.reflection-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:48px}
-.reflection-card{background:var(--bg2);padding:40px 36px;opacity:0;transform:translateY(16px);transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease)}
-.reflection-card.revealed{opacity:1;transform:translateY(0)}
-.reflection-card:nth-child(1){transition-delay:0ms}.reflection-card:nth-child(2){transition-delay:80ms}
-.reflection-card h4{font-size:18px;font-weight:500;color:var(--white);margin-bottom:12px}
-.reflection-card p{font-size:14px;color:var(--gray);line-height:1.75}
+.quote{
+  margin:40px 0 0;
+  grid-column:1/-1;
+  padding:clamp(28px,3.4vw,44px) clamp(24px,3vw,40px);
+  border-left:3px solid var(--accent);
+  background:var(--paper-3);
+  border-radius:0 var(--r) var(--r) 0;
+}
+.head + .quote{margin-top:0}
+.quote p{
+  font-family:var(--serif);
+  font-size:clamp(20px,2.3vw,27px);
+  line-height:1.4;
+  letter-spacing:-.012em;
+  color:var(--ink);
+  max-width:34ch;
+}
+.quote p em{font-style:italic;color:var(--accent-ink)}
 
-/* ============================================================
-   METRICS
-   ============================================================ */
-.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:48px}
-.metric-item{background:var(--bg);padding:40px 28px;text-align:center;opacity:0;transform:translateY(16px);transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease)}
-.metric-item.revealed{opacity:1;transform:translateY(0)}
-.metric-item:nth-child(1){transition-delay:0ms}.metric-item:nth-child(2){transition-delay:80ms}.metric-item:nth-child(3){transition-delay:160ms}.metric-item:nth-child(4){transition-delay:240ms}
-.metric-num{font-family:'DM Sans',sans-serif;font-size:56px;letter-spacing:2px;color:var(--white);line-height:1;margin-bottom:8px;display:block}
-.metric-num span{color:var(--green2)}
-.metric-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray)}
+/* ---- 02 research methods ---- */
+/* ---- 03 ideation ---- */
+.sketches{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin:0 0 0;
+}
+figure{margin:0}
+.fig{
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  overflow:hidden;
+  background:var(--paper-3);
+}
+.fig img{width:100%}
+.fig figcaption{padding:12px 16px;border-top:1px solid var(--line);background:var(--paper);font-size:12.5px;line-height:1.55;color:var(--ink-3)}
+.fig figcaption b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-4);font-weight:600;margin-bottom:4px}
 
-/* ============================================================
-   NEXT PROJECT
-   ============================================================ */
-.next-project{padding:96px 48px;border-top:1px solid var(--border);background:var(--bg2)}
-.next-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:32px}
-.next-label{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);display:block;margin-bottom:12px}
-.next-title{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,5vw,64px);letter-spacing:-1px;color:var(--white);line-height:.95}
-.next-cta{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--orange);text-decoration:none;white-space:nowrap;border:1px solid var(--orange);padding:14px 28px;border-radius:2px;transition:background var(--dur-fast),color var(--dur-fast);min-height:44px;flex-shrink:0}
-.next-cta:hover{background:var(--orange);color:#fff}
+.drops{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;
+  margin-top:clamp(32px,3.4vw,44px);
+}
+.drop{background:var(--paper-2);padding:24px 22px}
+.sketches + .drops{margin-top:clamp(32px,3.4vw,44px)}
+.drop h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:18px;line-height:1.22;color:var(--ink);margin-bottom:4px}
+.drop .meta{margin-bottom:12px;display:block}
+.drop p{font-size:14px;line-height:1.65;color:var(--ink-2)}
+.drop p strong{color:var(--clay);font-weight:600;letter-spacing:.02em}
 
-/* ============================================================
-   CTA
-   ============================================================ */
-.cta-section{padding:96px 48px;text-align:center;position:relative;overflow:hidden;background:var(--bg)}
-.cta-section::before{content:'XUNO';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Playfair Display',Georgia,serif;font-size:clamp(80px,18vw,280px);color:rgba(16,185,129,.04);letter-spacing:14px;pointer-events:none;white-space:nowrap}
-.cta-section h2{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,5vw,64px);letter-spacing:-1px;color:var(--white);margin-bottom:12px;line-height:.95}
-.cta-section>p{font-size:16px;color:var(--gray);font-weight:300;margin-bottom:40px}
-.cta-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.btn-primary{font-size:11px;letter-spacing:2px;text-transform:uppercase;background:var(--orange);color:#fff;padding:13px 28px;border-radius:2px;text-decoration:none;transition:background var(--dur-fast);display:inline-flex;align-items:center;min-height:44px}
-.btn-primary:hover{background:var(--orange2)}
-.btn-outline{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--white);border:1px solid rgba(255,255,255,.2);padding:13px 28px;border-radius:2px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;transition:border-color var(--dur-fast)}
-.btn-outline:hover{border-color:rgba(255,255,255,.6)}
+.depgraph{
+  margin-top:clamp(32px,3.4vw,44px);
+  padding:26px 24px 24px;
+  border:1px solid var(--line-2);
+  border-radius:var(--r-lg);
+  background:rgba(77,100,10,.05);
+}
+.dep-row{display:flex;align-items:stretch;margin:4px 0 18px}
+.dep-node{
+  flex:1 1 0;min-width:0;padding:14px;
+  border:1px solid var(--line);border-radius:var(--r);
+  background:var(--paper);
+  display:flex;flex-direction:column;gap:4px;
+}
+.dep-node--source{border-color:rgba(77,100,10,.45);background:rgba(77,100,10,.08)}
+.dep-node--out{background:var(--paper-3);border-style:dashed}
+.dep-node .meta{font-size:10.5px}
+.dep-node--source .meta{color:var(--accent)}
+.dep-node strong{font-size:14px;font-weight:600;line-height:1.3;color:var(--ink)}
+.dep-node em{font-style:normal;font-size:12px;line-height:1.5;color:var(--ink-4)}
+.dep-link{position:relative;flex:0 0 22px;align-self:center;height:1px;background:var(--line-2)}
+.dep-link::after{content:'';position:absolute;right:1px;top:-2.5px;width:5px;height:5px;border-top:1px solid var(--line-2);border-right:1px solid var(--line-2);transform:rotate(45deg)}
+.depgraph figcaption{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:74ch}
 
-.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:1px solid var(--border);padding:14px 22px;border-radius:2px;font-size:13px;color:var(--white);z-index:200;display:flex;align-items:center;gap:10px;transition:transform var(--dur-mid) var(--ease),opacity var(--dur-mid);opacity:0;pointer-events:none}
+/* ---- 04 design ---- */
+.lead-fig{margin:0}
+.lead-fig .fig figcaption{padding:14px 20px;font-size:13.5px}
+
+.decision{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);row-gap:24px;
+  align-items:start;
+  padding-top:clamp(32px,3.4vw,44px);
+  margin-top:clamp(32px,3.4vw,44px);
+  border-top:1px solid var(--line);
+}
+.decision-text{grid-column:1/span 5}
+.decision-art{grid-column:6/-1;display:grid;gap:16px}
+.decision--mirror .decision-text{grid-column:8/-1;grid-row:1}
+.decision--mirror .decision-art{grid-column:1/span 7;grid-row:1}
+/* the flagship comparison runs full width beneath its argument */
+.decision--wide .decision-art{grid-column:1/-1;margin-top:28px}
+.decision .eyebrow{margin-bottom:12px}
+.decision .h3{margin-bottom:14px}
+.decision .body + .body{margin-top:14px}
+
+.pair{display:grid;grid-template-columns:minmax(0,.46fr) minmax(0,1fr);gap:16px;align-items:start}
+.pair .fig:first-child{align-self:start}
+.decision--wide .pair{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px}
+.decision--wide .pair .fig:first-child{align-self:end}
+
+.pin-legend{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+.pin-legend li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.55;color:var(--ink-3)}
+.pin-legend b{
+  flex-shrink:0;width:19px;height:19px;border-radius:50%;
+  border:1px solid var(--accent);color:var(--accent-ink);
+  font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.pin-legend strong{color:var(--ink);font-weight:600}
+.fig--pins{position:relative}
+.pin{
+  position:absolute;z-index:2;width:22px;height:22px;border-radius:50%;
+  background:#f4f2ea;border:1px solid var(--accent);color:var(--accent-ink);
+  font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(35,46,5,.3);transform:translate(-50%,-50%);
+}
+
+/* interaction schematic */
+.schematic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sch{border:1px solid var(--line);border-radius:var(--r);background:var(--paper-2);padding:16px 16px 14px}
+.sch-tag{display:inline-block;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-4);margin-bottom:12px}
+.sch-tag--bad{color:var(--clay)}
+.sch-tag--good{color:var(--teal)}
+.sch-row{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 10px;border-bottom:1px solid var(--line);
+  font-size:13px;color:var(--ink-2);line-height:1.4;
+}
+.sch-row span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-grow{flex:1}
+.sch-btn{
+  font-size:11px;letter-spacing:.03em;border:1px solid var(--line-2);border-radius:4px;
+  padding:4px 10px;color:var(--ink-4);white-space:nowrap;flex-shrink:0;
+}
+.sch-btn--solid{background:var(--accent);border-color:var(--accent);color:#fff}
+.sch-box{width:12px;height:12px;border:1px solid var(--line-2);border-radius:2px;flex-shrink:0;background:var(--paper)}
+.sch-box--on{background:var(--accent);border-color:var(--accent);position:relative}
+.sch-box--on::after{content:'';position:absolute;left:3.5px;top:1px;width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.sch-bar{
+  margin-top:12px;display:flex;align-items:center;gap:9px;
+  background:var(--paper-3);border:1px solid var(--line-2);border-radius:5px;
+  padding:8px 10px;font-size:12px;color:var(--ink);
+}
+.sch-bar strong{font-weight:600;margin-right:auto}
+.sch-foot{margin-top:12px;font-size:11.5px;line-height:1.55;color:var(--ink-4)}
+.sch-foot--good{color:var(--accent-ink)}
+.schematic-note{margin-top:14px;font-size:12.5px;line-height:1.6;color:var(--ink-4);font-style:italic}
+
+.trio{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);row-gap:16px;
+  align-items:start;
+  margin-top:clamp(36px,3.8vw,52px);
+}
+/* 4 / 5 / 3 columns: the portrait rail stays near native resolution */
+.trio > :nth-child(1){grid-column:1/span 4}
+.trio > :nth-child(2){grid-column:5/span 5}
+.trio > :nth-child(3){grid-column:10/-1}
+
+/* ---- 05 outcomes ---- */
+.rounds{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);
+  border-radius:var(--r);overflow:hidden;
+}
+.round{background:var(--paper);padding:24px 22px;display:flex;flex-direction:column}
+.round-n{font-size:26px;font-weight:500;line-height:1;letter-spacing:-.02em;color:var(--accent);opacity:.5;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.round-tag{display:block;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line);line-height:1.5}
+.round p{font-size:14px;line-height:1.65;color:var(--ink-2)}
+.round p strong{color:var(--ink);font-weight:600}
+
+.block{margin-top:clamp(40px,4.2vw,56px);padding-top:clamp(30px,3.2vw,40px);border-top:1px solid rgba(213,222,180,.28)}
+.block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.block-n{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#d5deb4;font-weight:600;font-variant-numeric:tabular-nums}
+.block-head h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(21px,2.1vw,26px);line-height:1.2;color:var(--paper)}
+
+.metrics{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.2);
+  border-radius:var(--r);overflow:hidden;
+}
+.metric{background:var(--paper);padding:24px 22px 20px;display:flex;flex-direction:column;min-width:0}
+.metric .meta{color:var(--accent);padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.metric b{font-size:clamp(34px,3.4vw,46px);font-weight:400;line-height:.95;letter-spacing:-.02em;color:var(--ink);margin-bottom:14px;font-variant-numeric:tabular-nums}
+.metric b span{font-size:.46em;letter-spacing:0;color:var(--accent);margin-left:2px;font-weight:500}
+.metric p{font-size:14px;line-height:1.6;color:var(--ink);font-weight:500;margin-bottom:16px}
+.metric small{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--ink-4)}
+.metric small strong{color:var(--ink-3);font-weight:600}
+
+.launches{background:var(--paper);border:1px solid rgba(255,255,255,.14);border-radius:var(--r);padding:6px 26px}
+.launch{display:grid;grid-template-columns:118px minmax(0,1fr);gap:28px;padding:22px 0;border-bottom:1px solid var(--line)}
+.launch:last-child{border-bottom:none}
+.launch .meta{color:var(--accent);padding-top:2px}
+.launch p{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:70ch}
+.launch p strong{color:var(--ink);font-weight:600}
+
+.claims{background:var(--paper);border:1px solid rgba(255,255,255,.16);border-radius:var(--r);padding:24px 26px}
+.claims .meta{color:var(--clay);padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.claims ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.claims li{position:relative;padding-left:16px;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.claims li::before{content:'';position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--clay);opacity:.55}
+
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);border-radius:var(--r);overflow:hidden}
+.learn-item{background:var(--paper);padding:24px 22px}
+.learn-n{display:block;font-size:11.5px;letter-spacing:.14em;color:var(--accent);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.learn-item h4{font-family:var(--serif);font-style:italic;font-weight:400;font-size:18px;line-height:1.28;color:var(--ink)}
+.learn-item p{margin-top:10px;font-size:13px;line-height:1.62;color:var(--ink-3)}
+
+/* ---- TL;DR summary band ---- */
+.tldr{padding:var(--sec-y) var(--gutter) 0;background:var(--paper)}
+.tldr-panel{
+  grid-column:1/-1;
+  border:1px solid var(--line-2);
+  border-radius:var(--r-lg);
+  background:var(--paper-3);
+  overflow:hidden;
+}
+.tldr-intro{padding:22px 26px;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.7;color:var(--ink-2);max-width:88ch}
+.tldr-intro strong{color:var(--ink);font-weight:600}
+.tldr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line)}
+.tldr-item{background:var(--paper-3);padding:22px 26px}
+.tldr-item .meta{color:var(--accent);display:block;margin-bottom:10px}
+.tldr-item p{font-size:14px;line-height:1.68;color:var(--ink-2)}
+
+/* ---- scope: who owned what ---- */
+.roles{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;
+}
+.roles-col{background:var(--paper-3);padding:26px 24px 22px}
+.roles-col h3{
+  font-family:var(--serif);font-style:italic;font-weight:400;
+  font-size:19px;line-height:1.25;color:var(--ink);
+  padding-bottom:14px;margin-bottom:4px;border-bottom:1px solid var(--line);
+}
+.roles-col .meta{display:block;color:var(--accent);margin:10px 0 4px}
+.roles-col--team .meta{color:var(--ink-4)}
+.role{display:flex;flex-direction:column;gap:4px;padding:14px 0;border-bottom:1px solid var(--line)}
+.role:last-child{border-bottom:none;padding-bottom:0}
+.role strong{display:flex;align-items:baseline;gap:8px;font-size:14px;font-weight:600;line-height:1.4;color:var(--ink)}
+.role strong::before{content:'';flex-shrink:0;width:5px;height:5px;border-radius:50%;background:var(--accent);transform:translateY(-1px)}
+.roles-col--team .role strong::before{background:var(--ink-4);opacity:.6}
+.role span{font-size:13.5px;line-height:1.66;color:var(--ink-3);padding-left:13px}
+
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.tag{font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-4);border:1px solid var(--line-2);border-radius:4px;padding:6px 12px;line-height:1.4}
+
+/* ---- ideation list ---- */
+.list-drop{list-style:none;display:flex;flex-direction:column;gap:13px;margin-top:2px}
+.list-drop li{position:relative;padding-left:16px;font-size:14.5px;line-height:1.62;color:var(--ink-2)}
+.list-drop li::before{content:'';position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--clay);opacity:.6}
+.list-drop strong{display:block;font-weight:600;color:var(--ink)}
+.list-drop strong + br{display:none}
+.round .small{margin-top:12px;color:var(--ink-4)}
+.round-tag--note{color:var(--clay)!important;border-bottom-color:rgba(138,69,38,.25)!important}
+.round--note{box-shadow:inset 3px 0 0 var(--clay)}
+
+/* ---- app screens (Play Store) ---- */
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:0}
+.phone{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper-3)}
+.phone img{width:100%;display:block}
+.phone figcaption{padding:11px 14px;border-top:1px solid var(--line);background:var(--paper);font-size:12.5px;line-height:1.5;color:var(--ink-3)}
+.phone figcaption b{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-4);font-weight:600;margin-bottom:3px}
+
+/* ---- closing ---- */
+.next{padding:var(--sec-y) var(--gutter);background:var(--paper-2);border-top:1px solid var(--line)}
+.next .wrap{align-items:center}
+.next-copy{grid-column:1/span 8}
+.next .meta{margin-bottom:14px;display:block}
+.next-title{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(32px,4.2vw,52px);line-height:1.04;letter-spacing:-.015em;color:var(--ink)}
+.next-sub{font-size:14px;color:var(--ink-3);margin-top:12px}
+.next-cta{grid-column:10/-1;justify-self:end}
+.link-btn{
+  display:inline-flex;align-items:center;gap:12px;
+  font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);text-decoration:none;
+  border:1px solid var(--accent);border-radius:6px;padding:14px 26px;
+  transition:background .18s,color .18s;
+}
+.link-btn:hover{background:var(--accent);color:#fff}
+.link-btn svg{width:14px;height:14px}
+
+.cta{padding:var(--sec-y) var(--gutter);background:var(--paper)}
+.cta-head{grid-column:1/span 6}
+.cta-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.8vw,48px);line-height:1.06;letter-spacing:-.018em;color:var(--ink);margin-top:18px}
+.cta-body{grid-column:7/span 6;padding-top:6px}
+.cta-body p{font-size:16px;line-height:1.72;color:var(--ink-2);max-width:46ch}
+.cta-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px}
+.btn-primary{
+  display:inline-flex;align-items:center;height:46px;padding:0 24px;
+  border-radius:99px;background:var(--accent);color:#fff;text-decoration:none;
+  font-size:13.5px;font-weight:500;transition:background .2s;
+}
+.btn-primary:hover{background:#3d4f08}
+.cta-link{font-size:13.5px;font-weight:500;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:3px;transition:color .2s,border-color .2s}
+.cta-link:hover{color:var(--accent);border-color:var(--accent)}
+
+footer{background:var(--paper);border-top:1px solid var(--line);padding:32px var(--gutter)}
+.footer-inner{
+  max-width:calc(var(--container) + 2 * var(--gutter));
+  margin-inline:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.footer-logo{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);text-decoration:none;transition:color .2s}
+.footer-logo:hover{color:var(--ink)}
+footer p{font-size:12.5px;color:var(--ink-4)}
+.footer-link{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);text-decoration:none;transition:color .2s}
+.footer-link:hover{color:var(--accent)}
+
+/* toast */
+.toast{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--paper-3);border:1px solid var(--line-2);border-radius:6px;
+  padding:14px 22px;font-size:13px;color:var(--ink);z-index:200;
+  display:flex;align-items:center;gap:10px;
+  transition:transform .32s var(--ease),opacity .32s;opacity:0;pointer-events:none;
+}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-.toast-dot{width:7px;height:7px;background:var(--success);border-radius:50%;flex-shrink:0}
+.toast-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0}
 
-footer{padding:24px 48px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
-.footer-logo{font-family:'DM Sans',sans-serif;font-size:15px;letter-spacing:3px;color:var(--gray2);text-decoration:none;transition:color var(--dur-fast)}
-.footer-logo:hover{color:var(--white)}
-footer p{font-size:12px;color:var(--gray2)}
+/* ---- embedded in the portfolio shell ---- */
+.embed-view #progress{top:0}
+.embed-view .hero{padding-top:clamp(28px,3.4vw,44px)}
 
-/* EMBED VIEW */
-.embed-view nav[role="navigation"],.embed-view .nav-drawer,.embed-view footer{display:none!important}.embed-view main{padding-top:0!important}.embed-view .cs-hero{padding-top:40px!important}.embed-view #progress{top:0!important}
-
-/* REDUCED MOTION */
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.cs-hero-meta,.cs-hero h1,.cs-hero-tagline,.cs-quick-stats,.cs-scroll-cue{opacity:1;transform:none}}
-
-/* RESPONSIVE */
-@media(max-width:1024px){.pain-grid,.research-grid{grid-template-columns:1fr 1fr}.metrics-grid{grid-template-columns:1fr 1fr}.competitor-grid{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:900px){
-   .cs-hero{padding:80px 24px 60px}.cs-section{padding:60px 24px}
-  .two-col,.two-col-wide{grid-template-columns:1fr;gap:40px}
-  .cs-quick-stats{flex-direction:column;width:100%}
-  .cs-stat{border-right:none;border-bottom:1px solid var(--border)}
-  .cs-stat:last-child{border-bottom:none}
-  .reflection-grid{grid-template-columns:1fr}
-  .next-inner{flex-direction:column;align-items:flex-start}
-  footer{flex-direction:column;gap:12px;text-align:center;padding:24px}
-  .cta-section,.next-project{padding:60px 24px}
-}
-@media(max-width:600px){.pain-grid,.research-grid{grid-template-columns:1fr}.metrics-grid{grid-template-columns:1fr 1fr}.competitor-grid{grid-template-columns:repeat(2,1fr)}}
-
-/* CTA: one-line heading, three-line description */
-#cta-title{white-space:nowrap}
-.cta-section p,.cta-section>p{max-width:620px;margin-left:auto;margin-right:auto;line-height:1.65}
-@media (max-width:520px){#cta-title{font-size:30px;letter-spacing:0}}
-
-
-/* ===== CTA / closing section ===== */
-.cta-section{padding:0;background:var(--bg);text-align:left;overflow:visible}
-.cta-section::before{content:none}
-.cta-inner{max-width:1200px;margin:0 auto;padding:96px 48px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:80px;align-items:start}
-.cta-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gray2)}
-.cta-head h2{margin:18px 0 0;font-family:'Playfair Display',Georgia,serif;font-weight:400;font-style:normal;font-size:clamp(40px,5.4vw,72px);line-height:1.02;letter-spacing:-.02em;color:var(--white)}
-.cta-body{padding-top:6px}
-.cta-body p{margin:0;max-width:520px;font-size:16px;line-height:1.7;color:var(--gray)}
-.cta-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:30px}
-.cta-section .btn-primary{display:inline-flex;align-items:center;height:46px;padding:0 24px;border-radius:999px;background:var(--orange);color:#fff;font-size:13.5px;font-weight:500;letter-spacing:0;text-transform:none;text-decoration:none;min-height:46px;transition:background .2s}
-.cta-section .btn-primary:hover{background:var(--orange2)}
-.cta-link{font-size:13.5px;font-weight:500;color:var(--white);text-decoration:none;border-bottom:1px solid var(--border2);padding-bottom:3px;transition:color .2s,border-color .2s}
-.cta-link:hover{color:var(--orange);border-color:var(--orange)}
-.cta-link span{display:inline-block;transition:transform .2s}
-.cta-link:hover span{transform:translateX(3px)}
-@media(max-width:900px){.cta-inner{grid-template-columns:1fr;gap:36px;padding:72px 24px}.cta-body{padding-top:0}}
-
-
-/* mobile metrics: keep the two-up grid inside the viewport */
-@media(max-width:600px){
-  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .metric-item{min-width:0;padding:28px 12px}
-  .metric-num{font-size:40px;letter-spacing:1px}
-  .metric-label{font-size:9.5px;letter-spacing:1.2px}
+/* ---- motion ---- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade{opacity:0;animation:fadeUp .7s var(--ease) forwards}
+.fade-1{animation-delay:.05s}.fade-2{animation-delay:.15s}.fade-3{animation-delay:.25s}.fade-4{animation-delay:.35s}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .fade{opacity:1;transform:none}
+  html{scroll-behavior:auto}
 }
 
-</style>
-<style>
-/* Impact split (consistent with other portfolio projects) */
-.impact-split{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:48px}
-.impact-col{background:var(--bg2);padding:32px 30px}
-.impact-col-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:8px}
-.impact-col-label.user{color:var(--green2)}
-.impact-col-label.business{color:var(--orange)}
-.impact-list{display:flex;flex-direction:column;gap:12px}
-.impact-item{display:flex;gap:10px;font-size:14px;color:#44473d;line-height:1.6}
-.impact-item::before{content:'';width:5px;height:5px;border-radius:50%;margin-top:7px;flex-shrink:0}
-.impact-col .impact-item::before{background:var(--green2)}
-.impact-col.business .impact-item::before{background:var(--orange)}
-.impact-item strong{color:var(--white);font-weight:500}
-@media(max-width:900px){.impact-split{grid-template-columns:1fr;gap:1px}}
-
-/* MY CONTRIBUTION */
-.my-role-section{padding:80px 48px;border-bottom:1px solid var(--border);background:var(--bg)}
-.my-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:40px}
-.my-role-col{background:var(--bg2);padding:36px 32px}
-.my-role-col h4{font-size:11px;font-family:'DM Sans',sans-serif;letter-spacing:2.5px;text-transform:uppercase;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid var(--border)}
-.my-role-col h4.owned{color:var(--green2)}
-.my-role-col h4.team{color:var(--gray2)}
-.role-list{display:flex;flex-direction:column;gap:20px}
-.role-item{display:flex;flex-direction:column;gap:5px;padding-bottom:20px;border-bottom:1px solid var(--border)}
-.role-item:last-child{border-bottom:none;padding-bottom:0}
-.role-item-title{font-size:14px;font-weight:500;color:var(--white);display:flex;align-items:center;gap:8px}
-.role-item-title::before{content:'';width:6px;height:6px;border-radius:50%;flex-shrink:0}
-.my-role-col.owned .role-item-title::before{background:var(--green2)}
-.my-role-col.team .role-item-title::before{background:var(--gray2)}
-.role-item-desc{font-size:13px;color:#666a5e;line-height:1.7;padding-left:14px}
-.tools-strip{margin-top:24px;display:flex;gap:8px;flex-wrap:wrap;padding-top:20px;border-top:1px solid var(--border)}
-.tool-tag{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:1px;color:var(--gray);border:1px solid var(--border);padding:5px 12px;border-radius:2px}
-@media(max-width:900px){
+/* ---- responsive ---- */
+@media(max-width:1024px){
+  :root{--sec-y:64px}
+  .head .h2,.head .lede{grid-column:1/-1}
+  .head .lede{max-width:60ch}
+  .roles{grid-template-columns:1fr}
+  .tldr-grid{grid-template-columns:1fr}
+  .hero-copy,.hero-lede{grid-column:1/-1}
+  .facts{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:32px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sketches{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sketches .fig:last-child{grid-column:1/-1}
+  .drops{grid-template-columns:1fr}
+  .decision{display:block}
+  .decision-text,.decision-art{max-width:100%}
+  .decision-art{margin-top:24px}
+  .pair{grid-template-columns:minmax(0,.5fr) minmax(0,1fr)}
+  .trio{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  .trio > :nth-child(1),.trio > :nth-child(2),.trio > :nth-child(3){grid-column:auto}
+  .trio > :nth-child(3){grid-column:1/-1;max-width:340px}
+  .rounds{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .learn{grid-template-columns:1fr}
+  .next-copy,.next-cta{grid-column:1/-1;justify-self:start}
+  .cta-head,.cta-body{grid-column:1/-1}
+  .cta-body{padding-top:24px}
 }
-
-/* TL;DR BAR */
-.tldr-bar-wrapper{max-width:1200px;margin:32px auto 40px;width:100%;padding:0 0}
-.tldr-bar{
- background:var(--bg3);border:1px solid var(--border2);
- padding:28px 32px;
- opacity:0;animation:fadeUp .6s var(--ease) forwards 650ms;
- border-radius:6px;
+@media(max-width:640px){
+  :root{--sec-y:52px;--col-gap:16px}
+  .phones{grid-template-columns:1fr;max-width:340px;margin-inline:auto}
+  .hero{padding-bottom:clamp(96px,22vw,140px)}
+  .hero-title{font-size:clamp(32px,8.4vw,40px)}
+  .h2{font-size:clamp(28px,7.6vw,36px)}
+  .facts{grid-template-columns:1fr}
+  .stats,.metrics{grid-template-columns:1fr}
+  .sketches{grid-template-columns:1fr}
+  .trio{grid-template-columns:1fr}
+  .trio > :nth-child(3){grid-column:auto;max-width:none}
+  .tldr-intro,.tldr-item{padding:18px 20px}
+  .pair,.decision--wide .pair{grid-template-columns:1fr}
+  .pin-legend{grid-template-columns:1fr}
+  .schematic{grid-template-columns:1fr}
+  .lead-fig{margin-bottom:32px}
+  .block-head{gap:8px}
+  .launch{grid-template-columns:1fr;gap:8px}
+  .launches{padding:4px 18px}
+  .claims{padding:20px 18px}
+  .footer-inner{flex-direction:column;text-align:center;gap:10px}
+  .next-cta{justify-self:start}
 }
-.tldr-intro{font-size:15px;color:#3f4239;line-height:1.8;max-width:65ch}
-.tldr-intro strong{color:var(--white);font-weight:500}
-.tldr-intro-wrap{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
-.tldr-grid{display:flex;gap:0}
-.tldr-item{padding:0 24px 0 0;margin-right:24px;border-right:1px solid var(--border)}
-.tldr-item:last-child{border-right:none;padding-right:0;margin-right:0}
-.tldr-label{
- font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2.5px;
- text-transform:uppercase;color:var(--green2);display:block;margin-bottom:6px;
-}
-.tldr-val{font-size:13px;color:var(--white);line-height:1.55;display:block}
-@media(max-width:900px){
- .tldr-grid{flex-direction:column;gap:16px}
- .tldr-item{border-right:none;padding-right:0;margin-right:0;border-bottom:1px solid var(--border);padding-bottom:14px}
- .tldr-item:last-child{border-bottom:none;padding-bottom:0}
-}
-
-/* ── Cream/olive theme: hero stays an olive band (Contact/footer language),
-      so its foreground must be cream, not the flipped dark ink. ── */
-.cs-hero h1{color:#f4f2ea}
-.cs-hero h1 em{color:#dbe3ba}
-.cs-hero .cs-hero-tagline{color:rgba(246,244,234,.72)}
-.cs-hero .breadcrumb a,.cs-hero .breadcrumb span{color:rgba(246,244,234,.72)}
-.cs-hero .breadcrumb .sep{color:rgba(246,244,234,.35)}
-.cs-hero .breadcrumb a:hover{color:#fff}
-.cs-hero .cs-chip{color:rgba(246,244,234,.92);border-color:rgba(246,244,234,.3)}
-.cs-hero .cs-chip.active{background:rgba(219,227,186,.16);border-color:rgba(219,227,186,.6);color:#dbe3ba}
-.cs-hero .visit-hero-link{color:#eef1dc;border-color:rgba(219,227,186,.45);background:rgba(219,227,186,.08)}
-.cs-hero .visit-hero-link:hover{background:rgba(219,227,186,.18);border-color:#dbe3ba;color:#fff}
-.cs-hero .cs-quick-stats{border-color:rgba(246,244,234,.18)}
-.cs-hero .cs-stat{border-color:rgba(246,244,234,.16)}
-.cs-hero .cs-stat-label{color:rgba(246,244,234,.55)}
-.cs-hero .cs-stat-val{color:#f4f2ea}
-.cs-hero .cs-scroll-cue span{color:rgba(246,244,234,.6)}
-.cs-hero .cs-scroll-btn{border-color:rgba(246,244,234,.32);color:rgba(246,244,234,.75)}
-
-
-/* ── Theme font voice: italic Playfair display, like Home/About/Contact ── */
-.cs-hero h1,.cs-hero h1 em,.page-header h1,.more-cta h2,.nav-logo{font-style:italic}
-
-
-/* ── Light-theme legibility + spacing polish ── */
-.highlight-box{background:#efe9d8;border:1px solid rgba(74,92,20,.22);border-radius:14px}
-.highlight-box p{color:#3f4239}
-.pain-solution .sol-label{color:rgba(255,255,255,.75);letter-spacing:2px}
-.pain-solution p{color:rgba(255,255,255,.95)}
-.role-item-desc{line-height:1.75}
-.impact-col .impact-item{line-height:1.7}
-.cs-body{letter-spacing:.01em}
-
-
-/* ── Legibility & rhythm: weight, emphasis, band + kicker contrast ── */
-.cs-body{font-weight:400}
-.cs-body strong{font-weight:600;color:#2c2c2c}
-.cs-section.darker{background:#1e2605}
-.cs-section.darker .cs-h2{color:#f4f2ea}
-.cs-section.darker .cs-body{color:rgba(246,244,234,.82);font-weight:400}
-.cs-section.darker .cs-body strong{color:#f4f2ea}
-.cs-section.darker .section-kicker{color:#d5deb4}
-.cs-section.darker .section-num{color:rgba(246,244,234,.55)}
-.cs-section.darker .metric-item{box-shadow:0 1px 0 rgba(255,255,255,.06)}
-.metric-item{margin:8px}
-
 </style>
 </head>
 <body>
@@ -392,240 +709,85 @@ footer p{font-size:12px;color:var(--gray2)}
 <div id="progress" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-dot"></span>Opening Gmail...</div>
 
-
 <main id="main">
 
 <!-- ============================================================
-     HERO
+     00 · INTRODUCTION
      ============================================================ -->
-<section class="cs-hero" aria-label="Project introduction">
-  <div class="cs-hero-bg" aria-hidden="true"></div>
-  <div class="cs-hero-grid" aria-hidden="true"></div>
-  <div class="cs-hero-glow" aria-hidden="true"></div>
+<header class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-grid" aria-hidden="true"></div>
 
-  <div class="cs-hero-content">
-  <div class="breadcrumb">
-   <div>
-    <a href="home" target="_top">Home</a><span class="sep">·</span>
-    <a href="work#xuno" target="_top">Work</a><span class="sep">·</span>
-    <span>XUNO (R2PX)</span>
-   </div>
-  </div>
-    <div class="cs-hero-meta" style="display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;gap:8px">
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <span class="cs-chip">PROJECT</span>
-        <span class="cs-chip active">XUNO (R2PX)</span>
-        <span class="cs-chip">FINTECH</span>
+  <div class="wrap">
+
+    <nav class="crumbs fade" aria-label="Breadcrumb">
+      <a href="home" target="_top">Home</a><span class="sep">·</span>
+      <a href="work#xuno" target="_top">Work</a><span class="sep">·</span>
+      <span>Xuno (R2PX)</span>
+    </nav>
+
+    <div class="hero-copy">
+      <p class="chips fade fade-1"><span>Fintech</span><span class="dot">·</span><span>US &rarr; Nepal</span><span class="dot">·</span><span>NDA</span></p>
+
+      <h1 class="hero-title fade fade-2">Borderless banking, <em>built on trust.</em></h1>
+
+      <div class="product fade fade-3">
+        <span class="product-name">Xuno &middot; R2PX</span>
+        <span class="product-desc">Cross-border request-to-pay · US &rarr; Nepal</span>
+        <a href="https://xuno.co/" target="_blank" rel="noopener noreferrer" class="visit">Visit the product
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17l9-9M9 8h7v7"/></svg>
+        </a>
       </div>
-      <a href="https://xuno.co/" target="_blank" rel="noopener noreferrer" class="visit-hero-link">Visit Site <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17l9-9M9 8h7v7"/></svg></a>
     </div>
 
-    <h1>Borderless<br/>Banking,<br/><em>Built Trust.</em></h1>
+    <p class="hero-lede fade fade-3">A request-to-pay flow for Nepal: show the rate, the channel and the status before money moves.</p>
 
-    <p class="cs-hero-tagline">A cross-border remittance experience built around one trust problem: showing the exchange rate, the settlement path, and the status before money moves. NDA: public screens only.</p>
-
-    <div class="nda-note">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
-      <p>Due to confidentiality agreements (NDA), I'm unable to share detailed information or in-depth product visuals about this project. The screens shown below are limited to what's publicly visible on the live platform.</p>
-    </div>
-
-    <div class="cs-quick-stats" role="list" aria-label="Project overview">
-      <div class="cs-stat" role="listitem"><span class="cs-stat-label">My Role</span><span class="cs-stat-val">UI/UX Designer</span></div>
-      <div class="cs-stat" role="listitem"><span class="cs-stat-label">Platform</span><span class="cs-stat-val">Web App · Mobile App</span></div>
-      <div class="cs-stat" role="listitem"><span class="cs-stat-label">Team Size</span><span class="cs-stat-val">12 people</span></div>
-      <div class="cs-stat" role="listitem"><span class="cs-stat-label">Duration</span><span class="cs-stat-val">6 Months</span></div>
-    </div>
-
-    <!-- Hero illustration  Cross-border remittance flow (USA → Nepal) -->
-    <div class="cs-hero-art" aria-hidden="true">
-      <svg viewBox="0 0 340 330" fill="none" width="340" height="330">
-        <!-- World map hint / globe -->
-        <circle cx="170" cy="150" r="95" stroke="rgba(16,185,129,.18)" stroke-width=".8" fill="rgba(16,185,129,.04)"/>
-        <ellipse cx="170" cy="125" rx="72" ry="28" stroke="rgba(16,185,129,.12)" stroke-width=".5" fill="none"/>
-        <ellipse cx="170" cy="175" rx="72" ry="28" stroke="rgba(16,185,129,.12)" stroke-width=".5" fill="none"/>
-
-        <!-- USA node (left) -->
-        <circle cx="62" cy="112" r="20" stroke="rgba(16,185,129,.5)" stroke-width="1.3" fill="rgba(16,185,129,.12)"/>
-        <text x="62" y="108" font-size="10" fill="rgba(16,185,129,.8)" font-family="DM Sans,sans-serif" font-weight="700" text-anchor="middle">USA</text>
-        <text x="62" y="122" font-size="7" fill="rgba(16,185,129,.55)" font-family="DM Sans,sans-serif" text-anchor="middle">$ Sender</text>
-        <circle cx="62" cy="98" r="4.5" fill="rgba(16,185,129,.35)"/>
-
-        <!-- Nepal node (right) -->
-        <circle cx="280" cy="118" r="20" stroke="rgba(16,185,129,.5)" stroke-width="1.3" fill="rgba(16,185,129,.12)"/>
-        <text x="280" y="114" font-size="10" fill="rgba(16,185,129,.8)" font-family="DM Sans,sans-serif" font-weight="700" text-anchor="middle">NEPAL</text>
-        <text x="280" y="128" font-size="7" fill="rgba(16,185,129,.55)" font-family="DM Sans,sans-serif" text-anchor="middle">रू Receiver</text>
-        <circle cx="280" cy="104" r="4.5" fill="rgba(16,185,129,.35)"/>
-
-        <!-- Connecting transfer path with animated dot -->
-        <path d="M76 108 Q140 60 266 114" stroke="rgba(16,185,129,.35)" stroke-width="1.8" stroke-dasharray="5 4" fill="none"/>
-        <circle r="5" fill="rgba(16,185,129,.7)">
-          <animateMotion dur="3s" repeatCount="indefinite" path="M76 108 Q140 60 266 114"/>
-        </circle>
-        <circle r="3" fill="rgba(16,185,129,.3)">
-          <animateMotion dur="3s" repeatCount="indefinite" path="M76 108 Q140 60 266 114"/>
-        </circle>
-
-        <!-- Request to Pay card (top center) -->
-        <rect x="115" y="32" width="120" height="50" rx="6" stroke="rgba(16,185,129,.5)" stroke-width="1.2" fill="rgba(16,185,129,.06)"/>
-        <rect x="126" y="44" width="98" height="4" rx="1" fill="rgba(16,185,129,.25)"/>
-        <rect x="126" y="54" width="60" height="3" rx="1" fill="rgba(16,185,129,.15)"/>
-        <rect x="126" y="62" width="68" height="10" rx="3" stroke="rgba(16,185,129,.4)" stroke-width=".7" fill="rgba(16,185,129,.08)"/>
-
-        <!-- NRB Shield badge -->
-        <path d="M304 28 L304 28 L310 22 L326 22 L332 28 L332 40 Q332 48 318 54 Q304 48 304 40 Z" stroke="rgba(16,185,129,.45)" stroke-width="1" fill="rgba(16,185,129,.1)"/>
-        <circle cx="318" cy="36" r="3" fill="rgba(16,185,129,.35)">
-          <animate attributeName="opacity" values="0.2;0.5;0.2" dur="2s" repeatCount="indefinite"/>
-        </circle>
-        <text x="318" y="32" font-size="5" fill="rgba(16,185,129,.55)" font-family="DM Sans,sans-serif" font-weight="700" text-anchor="middle">NRB</text>
-
-        <!-- Exchange rate display -->
-        <rect x="105" y="210" width="140" height="32" rx="4" stroke="rgba(16,185,129,.35)" stroke-width=".8" fill="rgba(16,185,129,.06)"/>
-        <text x="175" y="226" font-size="8" fill="rgba(16,185,129,.6)" font-family="DM Mono,monospace" font-weight="600" text-anchor="middle">NPR 138.22 / USD</text>
-        <text x="175" y="236" font-size="5.5" fill="rgba(16,185,129,.4)" font-family="DM Sans,sans-serif" text-anchor="middle">NRB-regulated rate</text>
-
-        <!-- IME Pay badge -->
-        <rect x="40" y="248" width="68" height="24" rx="4" stroke="rgba(16,185,129,.35)" stroke-width=".7" fill="rgba(16,185,129,.06)"/>
-        <rect x="44" y="254" width="10" height="6" rx="1" stroke="rgba(16,185,129,.25)" stroke-width=".4" fill="rgba(16,185,129,.06)"/>
-        <text x="55" y="259" font-size="6" fill="rgba(16,185,129,.5)" font-family="DM Sans,sans-serif" font-weight="600" text-anchor="middle">M</text>
-        <text x="60" y="262" font-size="6" fill="rgba(16,185,129,.55)" font-family="DM Sans,sans-serif" text-anchor="start">IME Pay</text>
-
-        <!-- connectIPS badge -->
-        <rect x="160" y="260" width="80" height="24" rx="4" stroke="rgba(16,185,129,.35)" stroke-width=".7" fill="rgba(16,185,129,.06)"/>
-        <rect x="164" y="266" width="10" height="6" rx="1" stroke="rgba(16,185,129,.25)" stroke-width=".4" fill="rgba(16,185,129,.06)"/>
-        <text x="175" y="271" font-size="6" fill="rgba(16,185,129,.5)" font-family="DM Sans,sans-serif" font-weight="600" text-anchor="middle">C</text>
-        <text x="180" y="274" font-size="6" fill="rgba(16,185,129,.55)" font-family="DM Sans,sans-serif" text-anchor="start">connectIPS</text>
-
-        <!-- Receiver phone (right side) -->
-        <rect x="260" y="190" width="26" height="42" rx="4" stroke="rgba(16,185,129,.2)" stroke-width=".5" fill="rgba(16,185,129,.04)"/>
-        <rect x="268" y="194" width="10" height="5" rx=".8" fill="rgba(16,185,129,.1)"/>
-        <circle cx="273" cy="226" r="2.5" stroke="rgba(16,185,129,.12)" stroke-width=".3" fill="rgba(16,185,129,.04)"/>
-
-        <!-- Notification bell -->
-        <path d="M294 220 L304 220 L302 216 L296 216 Z" stroke="rgba(16,185,129,.3)" stroke-width=".6" fill="rgba(16,185,129,.08)">
-          <animateTransform attributeName="transform" type="rotate" values="-4 300 216;4 300 216;-4 300 216" dur="1.5s" repeatCount="indefinite"/>
-        </path>
-        <circle cx="300" cy="224" r="1.5" fill="rgba(16,185,129,.35)">
-          <animate attributeName="opacity" values="0.15;0.45;0.15" dur="1.5s" repeatCount="indefinite"/>
-        </circle>
-
-        <!-- Decorative dots -->
-        <circle cx="30" cy="50" r="2" fill="rgba(16,185,129,.15)"/>
-        <circle cx="315" cy="80" r="2" fill="rgba(16,185,129,.12)"/>
-        <circle cx="30" cy="190" r="1.5" fill="rgba(16,185,129,.1)"/>
-        <circle cx="320" cy="158" r="2" fill="rgba(16,185,129,.1)"/>
-      </svg>
-    </div>
+    <dl class="facts fade fade-4" aria-label="Project facts">
+      <div><dt>Status</dt><dd>Live at xuno.co, public screens only</dd></div>
+      <div><dt>My role</dt><dd>UI/UX designer, end to end</dd></div>
+      <div><dt>Users</dt><dd>Nepali recipients, US senders</dd></div>
+      <div><dt>Team</dt><dd>12 people</dd></div>
+      <div><dt>Platform</dt><dd>Web app + mobile</dd></div>
+      <div><dt>Timeline</dt><dd>6 months</dd></div>
+    </dl>
   </div>
+</header>
 
-  <div class="cs-scroll-cue" aria-hidden="true">
-    <span>scroll to explore</span>
-    <div class="cs-scroll-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
+<div class="showcase" aria-label="Xuno public product screens">
+  <div class="wrap">
+    <figure class="frame fade fade-4">
+      <div class="chrome">
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="url">xuno.co</div>
+        <span class="live">Live</span>
+      </div>
+      <a href="xuno-hero-2.png" target="_blank" rel="noopener" title="Open full size">
+        <img src="xuno-hero-2.png" alt="Xuno's public product screen: one balance across linked banks, with pending transfers and an add money action" width="816" height="364"/>
+      </a>
+      <figcaption><span>Fig. 01</span><p>One balance across linked banks. This is the only kind of screen the NDA lets me show.</p></figcaption>
+    </figure>
   </div>
-</section>
+</div>
 
 <!-- ============================================================
-     SCREENSHOTS BAR
+     SUMMARY
      ============================================================ -->
-<div class="screens-bar" aria-label="Xuno R2PX product screens">
-  <div class="screens-inner">
-    <p class="screens-label">Public-facing screens · webapp &amp; mobile</p>
-    <div class="screens-grid">
-      <div class="screen-frame">
-        <div class="screen-chrome">
-          <div class="sc-dot" style="background:#ff5f57"></div>
-          <div class="sc-dot" style="background:#febc2e"></div>
-          <div class="sc-dot" style="background:#28c840"></div>
+<section class="tldr" aria-label="Project summary">
+  <div class="wrap">
+    <div class="tldr-panel">
+      <p class="tldr-intro">A remittance flow built on one idea: show the rate before the money moves.</p>
+      <div class="tldr-grid">
+        <div class="tldr-item">
+          <span class="meta">The problem</span>
+          <p>Hidden markups, slow transfers, no status.</p>
         </div>
-        <img src="xuno-hero-1.png" alt="XUNO R2PX web request screen" style="width:100%;display:block;" />
-      </div>
-      <div class="screen-frame">
-        <div class="screen-chrome">
-          <div class="sc-dot" style="background:#ff5f57"></div>
-          <div class="sc-dot" style="background:#febc2e"></div>
-          <div class="sc-dot" style="background:#28c840"></div>
+        <div class="tldr-item">
+          <span class="meta">My part</span>
+          <p>Flows, benchmarking, every screen, usability tests.</p>
         </div>
-        <img src="xuno-hero-2.png" alt="XUNO R2PX mobile app screen" style="width:100%;display:block;" />
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- TL;DR BAR -->
-<div class="tldr-bar-wrapper">
-<div class="tldr-bar">
- <div class="tldr-intro-wrap"><p class="tldr-intro">A remittance flow built on transparency: rate, route, and status before money moves.</p></div>
- <div class="tldr-grid">
-   <div class="tldr-item">
-    <span class="tldr-label">The problem</span>
-    <span class="tldr-val">Cross-border payments to Nepal had hidden fees baked into exchange rates, slow transfers, unfamiliar settlement channels, and no visibility into transfer status.</span>
-   </div>
-   <div class="tldr-item">
-    <span class="tldr-label">My contribution</span>
-    <span class="tldr-val">User flow design, competitive benchmarking (11 platforms), end-to-end UI/UX for web &amp; mobile, usability testing</span>
-   </div>
-   <div class="tldr-item">
-    <span class="tldr-label">The outcome</span>
-    <span class="tldr-val">6-month delivery · NRB-regulated rates · IME Pay &amp; connectIPS integration · Web + mobile platforms</span>
-   </div>
- </div>
-</div>
-</div>
-
-<!-- MY CONTRIBUTION -->
-<section class="my-role-section" id="my-contribution">
-  <div class="cs-inner">
-    <span class="section-num">1.0</span>
-    <span class="section-kicker">My Contribution</span>
-    <h2 class="cs-h2">What I<br/>personally owned</h2>
-    <p class="cs-body">I owned the design end-to-end. Here&rsquo;s the split between my work and the broader team&rsquo;s.</p>
-    <div class="my-role-grid">
-      <div class="my-role-col owned">
-        <h4 class="owned">I owned this</h4>
-        <div class="role-list"><div class="role-item"><span class="role-item-title">User flow design &amp; flow diagrams</span><span class="role-item-desc">Mapped detailed user flows for every major action: sending a request, tracking payment, onboarding, and dispute resolution, creating a clear logical framework before any screen design.</span></div>
-<div class="role-item"><span class="role-item-title">Competitive research &amp; benchmarking</span><span class="role-item-desc">Analysed 11 platforms: Wise, Remitly, Western Union, MoneyGram, Instarem, Panda Remit, eSewa, IME Pay, NEO Money Transfer, connectIPS, and Fonepay, to identify must-have features and interface standards.</span></div>
-<div class="role-item"><span class="role-item-title">End-to-end UI/UX design</span><span class="role-item-desc">Designed every screen for both webapp and mobile: request flows, payment tracking, settlement status, user profiles, and notifications, with a mobile-first mindset.</span></div>
-<div class="role-item"><span class="role-item-title">Real user testing &amp; validation</span><span class="role-item-desc">Conducted pre-launch usability testing sessions to observe pain points, validate intuitiveness, and make data-driven improvements grounded in real user behaviour.</span></div>
-<div class="role-item"><span class="role-item-title">NDA-compliant public screens</span><span class="role-item-desc">Curated and prepared limited public-facing screens of the platform for portfolio presentation while respecting strict confidentiality agreements.</span></div>
-</div>
-        <div class="tools-strip"><span class="tool-tag">Figma</span><span class="tool-tag">Flow diagrams</span><span class="tool-tag">Competitor audit</span><span class="tool-tag">Usability testing</span></div>
-      </div>
-      <div class="my-role-col team">
-        <h4 class="team">The team handled this</h4>
-        <div class="role-list"><div class="role-item"><span class="role-item-title">Product management</span><span class="role-item-desc">Defined business requirements, prioritised the feature roadmap, and coordinated cross-team milestones across 6-month delivery timeline.</span></div>
-<div class="role-item"><span class="role-item-title">Development &amp; engineering</span><span class="role-item-desc">Implemented frontend and backend components, integrated Nepal's National Payment Infrastructure, IME Pay, and connectIPS APIs.</span></div>
-<div class="role-item"><span class="role-item-title">Compliance &amp; regulatory</span><span class="role-item-desc">Ensured NRB regulatory compliance, exchange rate integration, and anti-money laundering safeguards across the platform.</span></div>
-</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     01  OVERVIEW
-     ============================================================ -->
-<section class="cs-section" id="overview">
-  <div class="cs-inner">
-    <div class="two-col">
-      <div>
-        <span class="section-num">2.0</span>
-        <span class="section-kicker">Project Overview</span>
-        <h2 class="cs-h2">Cross-border<br/>payments,<br/>reimagined.</h2>
-        <p class="cs-body">Request to Pay (r2px) is a platform designed to revolutionize cross-border payments, empowering individuals and businesses in Nepal to seamlessly receive money from the USA. Unlike traditional remittance methods, r2px allows Nepalese users to send payment requests directly to US contacts through an easy-to-use webapp or mobile interface.</p>
-        <p class="cs-body">Integrated with trusted national channels such as <strong>IME Pay and connectIPS</strong>, the platform supports secure transactions, real-time payment tracking, and settlement directly into the recipient's bank account or digital wallet.</p>
-        <div class="tag-row">
-          <span class="tag">Web Application</span>
-          <span class="tag">Mobile App</span>
-          <span class="tag">Fintech</span>
-          <span class="tag">Cross-Border</span>
-        </div>
-      </div>
-      <div>
-        <span class="section-num">&nbsp;</span>
-        <span class="section-kicker">The Problem</span>
-        <h2 class="cs-h2">Hidden fees.<br/>Slow transfers.<br/>No trust.</h2>
-        <p class="cs-body">Other cross-border payment platforms often charge high fees baked into the transferred amount: hidden charges like currency conversion markups, bank processing costs, and service commissions. The process is often slow, with unclear exchange rates and limited transparency, causing frustration and uncertainty for recipients in Nepal.</p>
-        <div class="highlight-box">
-          <p><strong>The opportunity:</strong> R2px leverages Nepal's National Payment Infrastructure and real-time tracking, letting users send requests through familiar local platforms like IME Pay and connectIPS, with NRB-regulated exchange rates and flexible settlement speeds, from instant to standard.</p>
+        <div class="tldr-item">
+          <span class="meta">The result</span>
+          <p>Live at central-bank rates, wired to IME Pay and connectIPS.</p>
         </div>
       </div>
     </div>
@@ -633,109 +795,503 @@ footer p{font-size:12px;color:var(--gray2)}
 </section>
 
 <!-- ============================================================
-     2.0  PAIN POINTS
+     SCOPE · WHO OWNED WHAT
      ============================================================ -->
-<section class="cs-section" id="painpoints">
-  <div class="cs-inner">
-    <span class="section-num">3.0</span>
-    <span class="section-kicker">Design Phase · Pain Point Analysis</span>
-    <h2 class="cs-h2">What makes<br/>remittance painful</h2>
-    <div class="pain-grid" role="list">
-      <div class="pain-item" role="listitem">
-        <div class="pain-top"><div class="pain-num">1</div><h4>Hidden Fees Baked Into Exchange Rates</h4></div>
-        <div class="arrow-down" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
-        <div class="pain-solution"><span class="sol-label">Solution</span><p>Displayed the <strong>NRB-regulated bank's buying rate</strong> directly on the request screen, before a request is even sent.</p></div>
+<section class="sec sec--beige" id="scope" aria-labelledby="scope-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">Scope</span>
+      <h2 class="h2" id="scope-title">What I owned, what the team owned</h2>
+      <p class="lede">I owned the design end to end.</p>
+    </div>
+
+    <div class="roles">
+      <div class="roles-col">
+        <h3>I owned this</h3>
+        <div class="role">
+          <strong>User flows</strong>
+          <span>Request, payment, onboarding, dispute.</span>
+        </div>
+        <div class="role">
+          <strong>Benchmark</strong>
+          <span>11 platforms, feature by feature.</span>
+        </div>
+        <div class="role">
+          <strong>Every screen</strong>
+          <span>Web and mobile, mobile-first.</span>
+        </div>
+        <div class="role">
+          <strong>Usability testing</strong>
+          <span>Pre-launch sessions with real users.</span>
+        </div>
+        <div class="role">
+          <strong>Public screens</strong>
+          <span>Curated for portfolio, inside the NDA.</span>
+        </div>
       </div>
-      <div class="pain-item" role="listitem">
-        <div class="pain-top"><div class="pain-num">2</div><h4>Unfamiliar Settlement Channels</h4></div>
-        <div class="arrow-down" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
-        <div class="pain-solution"><span class="sol-label">Solution</span><p>Integrated with <strong>IME Pay and connectIPS</strong>: settlement directly into bank accounts or wallets already familiar to Nepalese users.</p></div>
-      </div>
-      <div class="pain-item" role="listitem">
-        <div class="pain-top"><div class="pain-num">3</div><h4>No Visibility Into Transfer Status</h4></div>
-        <div class="arrow-down" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
-        <div class="pain-solution"><span class="sol-label">Solution</span><p>Built <strong>real-time payment tracking</strong> as part of the request-based flow, leveraging Nepal's National Payment Infrastructure.</p></div>
-      </div>
-      <div class="pain-item" role="listitem">
-        <div class="pain-top"><div class="pain-num">4</div><h4>One-Size-Fits-All Transfer Speed</h4></div>
-        <div class="arrow-down" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg></div>
-        <div class="pain-solution"><span class="sol-label">Solution</span><p>Designed <strong>flexible settlement speed options</strong>, from instant to standard, so users choose based on their own urgency.</p></div>
+
+      <div class="roles-col roles-col--team">
+        <h3>The team owned this</h3>
+        <div class="role">
+          <strong>Product</strong>
+          <span>Requirements and roadmap across six months.</span>
+        </div>
+        <div class="role">
+          <strong>Build</strong>
+          <span>Front and back end, plus the payment APIs.</span>
+        </div>
+        <div class="role">
+          <strong>Compliance</strong>
+          <span>NRB rules, exchange rates, anti-money laundering.</span>
+        </div>
+        <span class="meta">Tools I used</span>
+        <div class="tags">
+          <span class="tag">Figma</span>
+          <span class="tag">Flow diagrams</span>
+          <span class="tag">Competitor audit</span>
+          <span class="tag">Usability testing</span>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============================================================
-     04  METRICS
+     01 · THE PROBLEM
      ============================================================ -->
-<section class="cs-section darker" id="outcomes">
-  <div class="cs-inner">
-    <span class="section-num">4.0</span>
-    <span class="section-kicker orange">Scope &amp; Scale</span>
-    <h2 class="cs-h2">The numbers</h2>
-    <p class="cs-body">NDA constraints limit what I can show, but the outcome is public: a live remittance platform with NRB-regulated rates, IME Pay and connectIPS settlement, and real-time tracking.</p>
-    <div class="metrics-grid" role="list">
-      <div class="metric-item" role="listitem"><span class="metric-num">12</span><span class="metric-label">Person cross-functional team</span></div>
-      <div class="metric-item" role="listitem"><span class="metric-num">6<span>mo</span></span><span class="metric-label">Full design &amp; build timeline</span></div>
-      <div class="metric-item" role="listitem"><span class="metric-num">11</span><span class="metric-label">Competitor platforms benchmarked</span></div>
-      <div class="metric-item" role="listitem"><span class="metric-num">2<span>×</span></span><span class="metric-label">Platforms: web &amp; mobile</span></div>
+<section class="sec sec--paper" id="problem" aria-labelledby="problem-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">01 · The problem</span>
+      <h2 class="h2" id="problem-title">Hidden fees. Slow transfers. No trust.</h2>
+      <p class="lede">Conversion markups, bank processing and commission hide inside the amount. The rate is unclear until the money has moved.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>4</b><span>pain points, from fee to settlement speed</span></div>
+      <div class="stat"><b>11</b><span>platforms benchmarked before design</span></div>
+      <div class="stat"><b>2</b><span>settlement channels: IME Pay, connectIPS</span></div>
+      <div class="stat"><b>6</b><span>months from kickoff to launch</span></div>
+    </div>
+
+    <p class="body">R2PX flips the direction of a transfer. The recipient in Nepal sends a request to a contact in the US.</p>
+
+    <p class="body">The money lands in a bank account or wallet they already use.</p>
+
+    <p class="body"><strong>The design job was trust:</strong> rate, channel and status, all visible before anyone commits.</p>
+
+    <div class="tags">
+      <span class="tag">Fintech</span>
+      <span class="tag">Cross-border</span>
+      <span class="tag">Web + mobile</span>
+      <span class="tag">Remittance</span>
+    </div>
+
+    <div class="note">
+      <span class="meta">Source</span>
+      <p>Public product claims from xuno.co: $10&ndash;$500,000, settled at central-bank published rates, zero-fee options.</p>
     </div>
   </div>
 </section>
 
 <!-- ============================================================
-     05  REFLECTION
+     02 · RESEARCH
      ============================================================ -->
-<section class="cs-section dark" id="reflection">
-  <div class="cs-inner">
-    <span class="section-num">5.0</span>
-    <span class="section-kicker">Reflection</span>
-    <h2 class="cs-h2">What I learned</h2>
+<section class="sec sec--beige" id="research" aria-labelledby="research-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">02 · Research</span>
+      <h2 class="h2" id="research-title">What I learned first</h2>
+      <p class="lede">I benchmarked 11 platforms, then mapped what each one shows before you commit.</p>
+    </div>
 
-    <div class="reflection-grid" role="list">
-<div class="reflection-card" role="listitem">
-        <h4>Rate transparency is the product, not decoration</h4>
-        <p>In remittance, showing the bank's buying rate clearly, before a request is even sent, isn't a small UI detail. It's the thing that differentiates a platform from competitors that bury fees in the exchange rate. That shaped how I prioritised every other screen in this project.</p>
+    <figure class="quote">
+      <p>A fee you can read is not the problem. <em>A markup buried inside the rate is.</em></p>
+    </figure>
+
+    <div class="drops">
+      <div class="drop">
+        <h3>Wise · Remitly</h3>
+        <p>Clear fee and rate split, but a rate that is theirs, not the bank&rsquo;s.</p>
       </div>
-<div class="reflection-card" role="listitem">
-        <h4>Fintech is a different kind of design challenge</h4>
-        <p>As my first fintech project, I learned that designing for money transfers means every pixel carries weight: a misplaced button or unclear label doesn't just confuse users, it erodes trust in real transactions. This project taught me to balance regulatory constraints with smooth user experience, and why clarity matters more than visual flair in financial products.</p>
+      <div class="drop">
+        <h3>Western Union · MoneyGram</h3>
+        <p>Wide cash pickup, opaque totals, slow status updates.</p>
+      </div>
+      <div class="drop">
+        <h3>eSewa · IME Pay · connectIPS</h3>
+        <p>Familiar local rails and language, nothing for inbound requests.</p>
+      </div>
+      <div class="drop">
+        <h3>NEO · Instarem · Panda Remit</h3>
+        <p>Good rates, weak Nepali settlement coverage.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <span class="meta">How I know</span>
+      <p>Competitor audit of 11 platforms, plus pre-launch usability sessions. NDA limits what I can publish.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     03 · IDEATION
+     ============================================================ -->
+<section class="sec sec--paper" id="ideation" aria-labelledby="ideation-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">03 · Ideation</span>
+      <h2 class="h2" id="ideation-title">Flows before screens</h2>
+      <p class="lede">Four flows had to work on paper first: onboarding, request, payment, dispute.</p>
+    </div>
+
+    <figure class="depgraph">
+      <span class="meta" style="color:var(--accent)">The flow</span>
+      <div class="dep-row">
+        <div class="dep-node dep-node--source">
+          <span class="meta">step 1</span>
+          <strong>Request</strong>
+          <em>amount, then the rate</em>
+        </div>
+        <span class="dep-link" aria-hidden="true"></span>
+        <div class="dep-node">
+          <span class="meta">step 2</span>
+          <strong>Sender pays</strong>
+          <em>card or bank, in the US</em>
+        </div>
+        <span class="dep-link" aria-hidden="true"></span>
+        <div class="dep-node">
+          <span class="meta">step 3</span>
+          <strong>Settlement</strong>
+          <em>wallet or bank, in Nepal</em>
+        </div>
+        <span class="dep-link" aria-hidden="true"></span>
+        <div class="dep-node dep-node--out">
+          <span class="meta">step 4</span>
+          <strong>Status</strong>
+          <em>both sides see it</em>
+        </div>
+      </div>
+      <figcaption>Every screen came after this line. Two people, two countries, one status.</figcaption>
+    </figure>
+
+    <span class="meta" style="display:block;color:var(--accent);margin:36px 0 12px">Dropped</span>
+    <ul class="list-drop">
+      <li><strong>Screens first.</strong> Flows decided the screens, not the other way round.</li>
+      <li><strong>A fee as a percentage.</strong> A markup is invisible; the bank buying rate is not.</li>
+      <li><strong>One transfer speed.</strong> Instant costs more, standard costs time. That is the sender&rsquo;s call.</li>
+      <li><strong>Status on request.</strong> Tracking belongs on the screen, not in a support queue.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================
+     04 · DESIGN
+     ============================================================ -->
+<section class="sec sec--beige" id="design" aria-labelledby="design-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">04 · Design</span>
+      <h2 class="h2" id="design-title">Four decisions</h2>
+      <p class="lede">Each answers one pain point.</p>
+    </div>
+
+    <figure class="lead-fig fig">
+      <a href="xuno-hero-1.png" target="_blank" rel="noopener" title="Open full size"><img src="xuno-hero-1.png" alt="The public R2PX request screen: request money from the USA, next to a card showing the bank buying rate of NPR 138.22 with a timestamp" width="606" height="346" loading="lazy"/></a>
+      <figcaption><span class="meta" style="color:var(--accent);display:block;margin-bottom:4px">Public screen · request</span>The rate sits beside the request, with the bank&rsquo;s buying rate and the time it was last updated.</figcaption>
+    </figure>
+
+    <span class="meta" style="display:block;color:var(--accent);margin:36px 0 14px">The app, as published &middot; Play Store</span>
+    <div class="phones">
+      <figure class="phone">
+        <a href="xuno-app-rate.jpg" target="_blank" rel="noopener" title="Open full size"><img src="xuno-app-rate.jpg" alt="Xuno Android app welcome screen: bank rate 1 USD = 152.46 NPR, 1,000 USD sends 1,52,460 NPR, and four transfer speeds from instant to best deal" width="720" height="1280" loading="lazy"/></a>
+        <figcaption><b>Rate first</b>The rate and the four speeds, before anyone logs in.</figcaption>
+      </figure>
+      <figure class="phone">
+        <a href="xuno-app-account.jpg" target="_blank" rel="noopener" title="Open full size"><img src="xuno-app-account.jpg" alt="Xuno virtual account: total balance of 1,000 USD, linked banks, routing and account number, add money, and today's exchange rate of 140.38 NPR" width="720" height="1280" loading="lazy"/></a>
+        <figcaption><b>Virtual account</b>Balance, linked banks and today&rsquo;s rate on one screen.</figcaption>
+      </figure>
+      <figure class="phone">
+        <a href="xuno-app-business.jpg" target="_blank" rel="noopener" title="Open full size"><img src="xuno-app-business.jpg" alt="Xuno app screen for paying businesses in Nepal from the US, with a send to merchant action" width="720" height="1280" loading="lazy"/></a>
+        <figcaption><b>Pay businesses</b>The same rails, pointed at merchants.</figcaption>
+      </figure>
+    </div>
+
+    <div class="note">
+      <span class="meta">Source</span>
+      <p>Screens from the app&rsquo;s public <a href="https://play.google.com/store/apps/details?id=co.xuno.app" target="_blank" rel="noopener noreferrer" style="color:var(--accent);border-bottom:1px solid rgba(69,87,15,.3)">Play Store listing (co.xuno.app)</a>. Rate and fee figures are the developer&rsquo;s own published examples.</p>
+    </div>
+
+    <!-- Decision 01 -->
+    <article class="decision decision--wide">
+      <div class="decision-text">
+        <span class="eyebrow">Decision 01 · The rate</span>
+        <h3 class="h3">Can you see the rate before you commit?</h3>
+        <p class="body">A percentage fee hides inside the rate. The bank&rsquo;s buying rate now sits on the request screen, time-stamped.</p>
+      </div>
+      <div class="decision-art">
+        <div class="pair">
+          <div class="schematic" style="grid-template-columns:1fr">
+            <div class="sch">
+              <span class="sch-tag sch-tag--bad">Before · a total</span>
+              <div class="sch-row"><span class="sch-grow">You send</span><span class="sch-btn">$500</span></div>
+              <div class="sch-row"><span class="sch-grow">They receive</span><span class="sch-btn">NPR ?</span></div>
+              <div class="sch-row"><span class="sch-grow">Fee</span><span class="sch-btn">in the rate</span></div>
+              <div class="sch-foot">The markup is only visible afterwards.</div>
+            </div>
+          </div>
+          <div class="schematic" style="grid-template-columns:1fr">
+            <div class="sch">
+              <span class="sch-tag sch-tag--good">After · the bank rate</span>
+              <div class="sch-row"><span class="sch-grow">Rate</span><span class="sch-btn sch-btn--solid">NPR 138.22</span></div>
+              <div class="sch-row"><span class="sch-grow">Source</span><span class="sch-btn">bank buying</span></div>
+              <div class="sch-row"><span class="sch-grow">Updated</span><span class="sch-btn">timestamped</span></div>
+              <div class="sch-bar"><strong>500 &times; 138.22</strong><span class="sch-btn">NPR 69,110</span></div>
+              <div class="sch-foot sch-foot--good">The maths is on the screen.</div>
+            </div>
+          </div>
+        </div>
+        <p class="schematic-note">A sketch, not a screenshot.</p>
+      </div>
+    </article>
+
+    <!-- Decision 02 -->
+    <article class="decision decision--mirror">
+      <div class="decision-text">
+        <span class="eyebrow">Decision 02 · Settlement</span>
+        <h3 class="h3">Which wallet does the money land in?</h3>
+        <p class="body">Not a new account. Settlement runs into IME Pay and connectIPS, channels people already use.</p>
+      </div>
+      <div class="decision-art">
+        <div class="schematic">
+          <div class="sch">
+            <span class="sch-tag sch-tag--bad">Before · new rails</span>
+            <div class="sch-row"><span class="sch-grow">Sign up again</span><span class="sch-btn">unknown app</span></div>
+            <div class="sch-row"><span class="sch-grow">Collect cash</span><span class="sch-btn">travel</span></div>
+            <div class="sch-row"><span class="sch-grow">Trust</span><span class="sch-btn">none yet</span></div>
+            <div class="sch-foot">A new account is a new reason to say no.</div>
+          </div>
+          <div class="sch">
+            <span class="sch-tag sch-tag--good">After · local rails</span>
+            <div class="sch-row"><span class="sch-grow">Bank account</span><span class="sch-btn sch-btn--solid">connectIPS</span></div>
+            <div class="sch-row"><span class="sch-grow">Wallet</span><span class="sch-btn sch-btn--solid">IME Pay</span></div>
+            <div class="sch-row"><span class="sch-grow">National infrastructure</span><span class="sch-btn">NPI</span></div>
+            <div class="sch-foot sch-foot--good">Money lands where they already bank.</div>
+          </div>
+        </div>
+        <p class="schematic-note">A sketch, not a screenshot.</p>
+      </div>
+    </article>
+
+    <!-- Decision 03 -->
+    <article class="decision decision--wide">
+      <div class="decision-text">
+        <span class="eyebrow">Decision 03 · Status</span>
+        <h3 class="h3">Where is my money now?</h3>
+        <p class="body">Before: a support call. Now: one status line both people can read, from request to settlement.</p>
+      </div>
+      <div class="decision-art">
+        <div class="schematic">
+          <div class="sch">
+            <span class="sch-tag sch-tag--bad">Before · ask support</span>
+            <div class="sch-row"><span class="sch-grow">Sender</span><span class="sch-btn">paid?</span></div>
+            <div class="sch-row"><span class="sch-grow">Recipient</span><span class="sch-btn">arrived?</span></div>
+            <div class="sch-row"><span class="sch-grow">Answer</span><span class="sch-btn">phone call</span></div>
+            <div class="sch-foot">Two people guessing, one queue.</div>
+          </div>
+          <div class="sch">
+            <span class="sch-tag sch-tag--good">After · one status</span>
+            <div class="sch-row"><span class="sch-box sch-box--on"></span><span class="sch-grow">Requested</span></div>
+            <div class="sch-row"><span class="sch-box sch-box--on"></span><span class="sch-grow">Paid</span></div>
+            <div class="sch-row"><span class="sch-box sch-box--on"></span><span class="sch-grow">Settling</span></div>
+            <div class="sch-bar"><strong>Both sides</strong><span class="sch-btn sch-btn--solid">same view</span></div>
+            <div class="sch-foot sch-foot--good">Real-time tracking, not a phone call.</div>
+          </div>
+        </div>
+        <p class="schematic-note">A sketch, not a screenshot.</p>
+      </div>
+    </article>
+
+    <!-- Decision 04 -->
+    <article class="decision decision--mirror">
+      <div class="decision-text">
+        <span class="eyebrow">Decision 04 · Speed</span>
+        <h3 class="h3">How fast, and at what cost?</h3>
+        <p class="body">One speed suits nobody. Settlement options run from instant to standard, chosen by the sender.</p>
+      </div>
+      <div class="decision-art">
+        <div class="schematic">
+          <div class="sch">
+            <span class="sch-tag sch-tag--bad">Before · one speed</span>
+            <div class="sch-row"><span class="sch-grow">Urgent</span><span class="sch-btn">wait anyway</span></div>
+            <div class="sch-row"><span class="sch-grow">Patient</span><span class="sch-btn">pay for speed</span></div>
+            <div class="sch-foot">The platform decides the trade-off.</div>
+          </div>
+          <div class="sch">
+            <span class="sch-tag sch-tag--good">After · sender chooses</span>
+            <div class="sch-row"><span class="sch-grow">Instant</span><span class="sch-btn sch-btn--solid">now</span></div>
+            <div class="sch-row"><span class="sch-grow">Standard</span><span class="sch-btn">next day</span></div>
+            <div class="sch-row"><span class="sch-grow">Cost shown</span><span class="sch-btn">before paying</span></div>
+            <div class="sch-foot sch-foot--good">Urgency is a choice, not a surprise.</div>
+          </div>
+        </div>
+        <p class="schematic-note">A sketch, not a screenshot.</p>
+      </div>
+    </article>
+
+    <div class="note">
+      <span class="meta">NDA</span>
+      <p>Screens here are the ones publicly visible on xuno.co. Product internals stay under the agreement.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     05 · OUTCOMES AND LEARNINGS
+     ============================================================ -->
+<section class="sec sec--forest" id="outcomes" aria-labelledby="outcomes-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">05 · Outcomes</span>
+      <h2 class="h2" id="outcomes-title">What changed, what I can&rsquo;t show</h2>
+      <p class="lede">The platform is live. The NDA keeps the rest behind the door.</p>
+    </div>
+
+    <div class="block" style="margin-top:0;padding-top:0;border-top:none">
+      <div class="block-head">
+        <span class="block-n">05.1</span>
+        <h3>What shipped</h3>
+      </div>
+      <div class="launches">
+        <div class="launch">
+          <span class="meta">Request</span>
+          <p><strong>Ask, don&rsquo;t send.</strong> A Nepali recipient sends a request, and the US contact pays against it.</p>
+        </div>
+        <div class="launch">
+          <span class="meta">Rate</span>
+          <p><strong>Bank buying rate on screen</strong>, with the timestamp, before the request goes out.</p>
+        </div>
+        <div class="launch">
+          <span class="meta">Settlement</span>
+          <p><strong>IME Pay and connectIPS</strong>, straight into a wallet or bank account.</p>
+        </div>
+        <div class="launch">
+          <span class="meta">Tracking</span>
+          <p><strong>One status line</strong> for both sides, from request to settled.</p>
+        </div>
+        <div class="launch">
+          <span class="meta">Mobile</span>
+          <p><strong>Android app</strong>, published on Play Store at co.xuno.app, alongside the web app.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span class="block-n">05.2</span>
+        <h3>Four numbers, and what they measure</h3>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <span class="meta">Team</span>
+          <b>12</b>
+          <p>People across design, build and compliance.</p>
+          <small><strong>One</strong> designer: me.</small>
+        </div>
+        <div class="metric">
+          <span class="meta">Delivery</span>
+          <b>6<span>mo</span></b>
+          <p>Kickoff to live platform.</p>
+          <small><strong>Design</strong> and build.</small>
+        </div>
+        <div class="metric">
+          <span class="meta">Research</span>
+          <b>11</b>
+          <p>Platforms benchmarked.</p>
+          <small><strong>Wise</strong> to connectIPS.</small>
+        </div>
+        <div class="metric">
+          <span class="meta">Platforms</span>
+          <b>2<span>&times;</span></b>
+          <p>Web app and mobile app.</p>
+          <small><strong>Mobile-first</strong> throughout.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span class="block-n">05.3</span>
+        <h3>What I can&rsquo;t show</h3>
+      </div>
+      <div class="claims">
+        <ul>
+          <li>The NDA rules out internal screens, so there is no before-and-after of the real product here.</li>
+          <li>No volume or conversion data is public, so I can&rsquo;t claim growth or retention.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span class="block-n">05.4</span>
+        <h3>What I learned</h3>
+      </div>
+      <div class="learn">
+        <div class="learn-item">
+          <span class="learn-n">01</span>
+          <h4>Rate transparency is the product</h4>
+          <p>Showing the bank rate before a request is not a detail. It is the reason to pick this platform.</p>
+        </div>
+        <div class="learn-item">
+          <span class="learn-n">02</span>
+          <h4>Fintech is a different design problem</h4>
+          <p>Every pixel carries money. A vague label costs more than an ugly one.</p>
+        </div>
+        <div class="learn-item">
+          <span class="learn-n">03</span>
+          <h4>Flows before screens, always</h4>
+          <p>Four flows settled on paper saved a whole round of screen revisions.</p>
+        </div>
+      </div>
+      <div class="note">
+        <span class="meta">What I would change</span>
+        <p>Test the request flow with people who have never received a remittance, not only with regular senders.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============================================================
-     NEXT PROJECT
+     NEXT / CTA
      ============================================================ -->
-<div class="next-project">
-  <div class="next-inner">
-    <div>
-      <span class="next-label">Next Case Study</span>
+<div class="next">
+  <div class="wrap">
+    <div class="next-copy">
+      <span class="meta">Next case study</span>
       <h2 class="next-title">Heliski<br/>International</h2>
-      <p style="font-size:14px;color:var(--gray);margin-top:10px;font-weight:300">Travel · Booking Marketplace · Admin Portal</p>
+      <p class="next-sub">Travel · Booking marketplace · Admin portal</p>
     </div>
-    <a href="heliski.html?embed=1" class="next-cta">
-      View Case Study
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
+    <div class="next-cta">
+      <a href="heliski.html?embed=1" class="link-btn">View case study
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
   </div>
 </div>
 
-<!-- ============================================================
-     CTA
-     ============================================================ -->
-<section class="cta-section" aria-labelledby="cta-title">
-  <div class="cta-inner">
+<section class="cta" aria-labelledby="cta-title">
+  <div class="wrap">
     <div class="cta-head">
-      <span class="cta-eyebrow">Next step</span>
+      <span class="meta">Next step</span>
       <h2 id="cta-title">Want the full story?</h2>
     </div>
     <div class="cta-body">
-      <p>The outcome is only half of it. The trade-offs, the rejected directions, and the decisions behind this project are where the real work lives. I&rsquo;m happy to walk you through them.</p>
+      <p>The detail behind these decisions is easier to talk through than to read. Happy to walk you through it.</p>
       <div class="cta-actions">
         <a href="mailto:dikshyabc01@gmail.com" class="btn-primary" onclick="showToast(event)">Let&rsquo;s connect</a>
-        <a href="work" target="_top" class="cta-link">View all work <span aria-hidden="true">→</span></a>
+        <a href="work" target="_top" class="cta-link">View all work <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
   </div>
@@ -743,19 +1299,35 @@ footer p{font-size:12px;color:var(--gray2)}
 </main>
 
 <footer role="contentinfo">
-  <a class="footer-logo" href="home" target="_top">Dikshya BC</a>
-  <p>© 2026 · UI/UX Designer</p>
-  <a href="work" target="_top" style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--orange)'" onmouseout="this.style.color='var(--gray)'">← All Work</a>
+  <div class="footer-inner">
+    <a class="footer-logo" href="home" target="_top">Dikshya BC</a>
+    <p>© 2026 · UI/UX Designer</p>
+    <a class="footer-link" href="work" target="_top">← All work</a>
+  </div>
 </footer>
 
 <script>
-window.addEventListener('scroll',()=>{const p=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;document.getElementById('progress').style.width=p+'%';},{passive:true});
-const obs=new IntersectionObserver(e=>{e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('revealed')})},{threshold:.07});
-document.querySelectorAll('.tldr-bar,.pain-item,.research-card,.reflection-card,.metric-item,.comp-tag').forEach(el=>obs.observe(el));
-function showToast(e){e.preventDefault();navigator.clipboard.writeText('dikshyabc01@gmail.com').catch(()=>{});const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
-</script>
-<script>
-(function(){if(window.location.search.indexOf('embed=1')!==-1){document.documentElement.classList.add('embed-view')}try{lucide.createIcons()}catch(e){}})();
+// reading progress
+window.addEventListener('scroll', () => {
+  const max = document.body.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+}, { passive: true });
+
+// toast (copies email address)
+function showToast(e) {
+  e.preventDefault();
+  navigator.clipboard.writeText('dikshyabc01@gmail.com').catch(() => {});
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// embedded inside the portfolio: drop the shell chrome
+(function () {
+  if (window.location.search.indexOf('embed=1') !== -1) {
+    document.documentElement.classList.add('embed-view');
+  }
+})();
 </script>
 </body>
 </html>

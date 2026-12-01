@@ -18,7 +18,7 @@
 }
 .about-portrait {
   width: 100%;
-  max-width: 400px;
+  max-width: 440px;
 }
 .about-portrait-frame {
   position: relative;
@@ -36,10 +36,7 @@
 .about-portrait img {
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  object-position: center 20%;
-  filter: grayscale(1) contrast(1.02);
+  height: auto;
   user-select: none;
 }
 .about-portrait figcaption {
@@ -208,7 +205,7 @@
     gap: 52px;
     padding: 128px 24px 72px;
   }
-  .about-portrait { max-width: 340px }
+  .about-portrait { max-width: 374px }
   .about-section {
     grid-template-columns: 1fr;
     gap: 36px;

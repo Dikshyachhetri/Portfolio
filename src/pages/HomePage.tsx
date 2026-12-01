@@ -81,8 +81,8 @@ type Layout = { zones: Zone[]; exclusions: Rect[]; width: number; height: number
 type Tile = { id: number; skill: Skill; x: number; y: number; zx: number; zy: number }
 
 const CELL = 96 // coarse grid step used to find candidate spots
-const TILE = 64 // px — must match --skill-tile in HomePage.css
-const ZONE = 140 // px — one neighbourhood; zones keep icons from clumping
+const TILE = 64 // px, must match --skill-tile in HomePage.css
+const ZONE = 140 // px, one neighbourhood; zones keep icons from clumping
 const EDGE = 10 // keeps tiles (and their badges) off the hero edges
 const CONTENT_PAD = 20
 const JITTER = (CELL - TILE) / 2 // nudge within a cell so icons never line up
@@ -453,7 +453,7 @@ export default function HomePage() {
                 <Link className="btn btn-primary" to="/work">View selected work</Link>
                 <a
                   className="btn btn-outline"
-                  href={BASE + 'resume.pdf'}
+                  href={BASE + 'Dikshya-BC-cv.pdf'}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

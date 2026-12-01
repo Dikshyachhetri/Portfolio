@@ -50,8 +50,12 @@ export default function AboutPage() {
         <figure className="about-portrait reveal">
           <div className="about-portrait-frame">
             <img
-              src={BASE + 'profile-photo.png'}
+              src={BASE + 'profile-photo.jpg'}
               alt="Dikshya BC, UI/UX designer"
+              width={800}
+              height={1000}
+              loading="eager"
+              decoding="async"
               draggable="false"
             />
           </div>
@@ -72,7 +76,7 @@ export default function AboutPage() {
             <Link className="btn btn-primary" to="/contact">Get in touch</Link>
             <a
               className="btn btn-outline"
-              href={BASE + 'resume.pdf'}
+              href={BASE + 'Dikshya-BC-cv.pdf'}
               target="_blank"
               rel="noopener noreferrer"
             >

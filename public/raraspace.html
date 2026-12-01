@@ -3,1121 +3,1086 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>RaraSpace EMS | Case Study · Dikshya</title>
-<meta name="description" content="Case study: Employee Management System for Rara Digital Lab. UI/UX Design by Dikshya, from research to final iteration."/>
+<title>RaraSpace · Internal operations platform | Case study · Dikshya</title>
+<meta name="description" content="Case study: RaraSpace, the internal operations platform built from scratch for a 50-person studio: employee self-service, HR and admin work, payroll and delivery in one system. Sole product designer, nine months."/>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet"/>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <style>
-:root{
-  --bg:#f3f2ea; --bg2:#eae8dd; --bg3:#e3e0d3; --bg4:#d9d6c8;
-  --orange:#4d640a; --orange2:#4a5c14; --teal:#0d6b5e;
-  --white:#2c2c2c; --gray:#535353; --gray2:#8a8f7c; --gray3:#a39f8f;
-  --success:#22c55e; --border:rgba(65,86,0,.18); --border2:rgba(65,86,0,.3);
-  --ease:cubic-bezier(.16,1,.3,1); --dur-fast:180ms; --dur-mid:320ms; --dur-slow:700ms;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:'DM Sans',sans-serif;background-color:var(--bg);background-image:linear-gradient(to right,rgba(65,86,0,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(65,86,0,.07) 1px,transparent 1px);background-size:96px 96px;color:var(--white);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-.skip-link{position:fixed;top:-100px;left:16px;z-index:10000;background:var(--orange);color:#fff;padding:10px 18px;border-radius:2px;font-size:11px;text-decoration:none;letter-spacing:1px;text-transform:uppercase;transition:top .2s}
-.skip-link:focus{top:16px}
-:focus-visible{outline:2px solid var(--orange);outline-offset:3px;border-radius:2px}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-
-/* CURSOR */
-/* NAV */
-/* PROGRESS BAR , reading indicator */
-#progress{position:fixed;top:60px;left:0;height:2px;background:var(--orange);z-index:99;width:0%;transition:width .1s linear}
-
 /* ============================================================
-   HERO , full-bleed case study cover
+   RaraSpace case study · design tokens + component system
+   Narrative structure: 00 intro · 01 problem · 02 research
+   03 ideation · 04 design · 05 outcomes
    ============================================================ */
-.cs-hero{
-  display:flex;flex-direction:column;justify-content:flex-end;
-  padding:80px 48px 80px;position:relative;overflow:hidden;
+
+/* ---- tokens ---- */
+:root{
+  --paper:#f3f2ea;
+  --paper-2:#eae8dd;
+  --paper-3:#e3e0d3;
+  --forest:#1e2605;
+
+  --ink:#2c2c2c;
+  --ink-2:#3a3d34;
+  --ink-3:#4f5145;
+  --ink-4:#5e6152;
+
+  --line:rgba(65,86,0,.16);
+  --line-2:rgba(65,86,0,.26);
+
+  --accent:#4d640a;
+  --accent-ink:#3d4d06;
+  --teal:#0d6b5e;
+  --clay:#8a4526;
+
+  --container:1160px;
+  --gutter:clamp(20px,3.6vw,32px);
+  --col-gap:24px;
+  --sec-y:clamp(72px,7.2vw,104px);
+
+  --r:8px;
+  --r-lg:12px;
+  --shadow:0 18px 44px -28px rgba(35,46,5,.5);
+
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'DM Sans',sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
 }
-.cs-hero-bg{
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.6;
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(to right,rgba(65,86,0,.055) 1px,transparent 1px),
+    linear-gradient(to bottom,rgba(65,86,0,.055) 1px,transparent 1px);
+  background-size:96px 96px;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+.skip-link{
+  position:fixed;top:-100px;left:16px;z-index:999;background:var(--accent);color:#fff;
+  padding:10px 18px;border-radius:2px;font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;text-decoration:none;transition:top .2s;
+}
+.skip-link:focus{top:16px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#progress{position:fixed;top:60px;left:0;height:2px;width:0;background:var(--accent);z-index:99;transition:width .1s linear}
+
+/* ---- layout: one container, one 12-column grid ---- */
+.wrap{
+  width:100%;
+  max-width:var(--container);
+  margin-inline:auto;
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);
+  align-items:start;
+}
+.wrap > *{grid-column:1/-1;min-width:0}
+
+.sec{padding:var(--sec-y) var(--gutter)}
+.sec--paper{background:var(--paper)}
+.sec--beige{background:var(--paper-2);border-block:1px solid var(--line)}
+.sec--forest{background:var(--forest);color:var(--paper)}
+
+/* ---- type scale ---- */
+.eyebrow{
+  display:block;
+  font-size:11.5px;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:18px;
+}
+.eyebrow--muted{color:var(--ink-4)}
+.sec--forest .eyebrow{color:#d5deb4}
+
+.h2{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(32px,3.6vw,46px);
+  line-height:1.07;
+  letter-spacing:-.018em;
+  color:var(--ink);
+}
+.sec--forest .h2{color:var(--paper)}
+
+.h3{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:clamp(21px,2.1vw,27px);
+  line-height:1.2;
+  letter-spacing:-.012em;
+  color:var(--ink);
+}
+.sec--forest .h3{color:var(--paper)}
+
+.lede{font-size:17px;line-height:1.7;color:var(--ink-2)}
+.body{font-size:16px;line-height:1.72;color:var(--ink-2)}
+.body + .body{margin-top:16px}
+.body strong{font-weight:600;color:var(--ink)}
+.small{font-size:14px;line-height:1.68;color:var(--ink-3)}
+.meta{font-size:11px;letter-spacing:.13em;text-transform:uppercase;line-height:1.5;color:var(--ink-4)}
+.sec--forest .body,.sec--forest .lede{color:rgba(246,244,234,.84)}
+.sec--forest .body strong{color:var(--paper)}
+.sec--forest .small,.sec--forest .meta{color:rgba(246,244,234,.66)}
+
+/* section head: heading left, lede right */
+.head{
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);
+  row-gap:20px;
+  align-items:start;
+  margin-bottom:clamp(32px,3.2vw,44px);
+}
+.head .eyebrow{grid-column:1/-1;margin-bottom:0}
+.head .h2{grid-column:1/span 6}
+.head .lede{grid-column:7/span 6;max-width:46ch}
+.head--stack .h2,.head--stack .lede{grid-column:1/-1}
+.head--stack .lede{max-width:62ch}
+
+/* ---- hero ---- */
+.hero{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(36px,4.6vw,60px) var(--gutter) clamp(112px,12vw,168px);
+}
+.hero-bg{
   position:absolute;inset:0;
-  background:linear-gradient(135deg,#56671a 0%,#41500b 50%,#232e05 100%);
-  z-index:0;
+  background:linear-gradient(135deg,#56671a 0%,#41500b 52%,#232e05 100%);
 }
-/* Decorative grid lines */
-.cs-hero-grid{
-  position:absolute;inset:0;z-index:0;
+.hero-grid{
+  position:absolute;inset:0;
   background-image:
     linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),
     linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
   background-size:80px 80px;
-  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,black,transparent);
+  mask-image:radial-gradient(ellipse 85% 80% at 50% 45%,#000,transparent);
 }
-.cs-hero-glow{
-  position:absolute;bottom:-100px;right:-100px;
-  width:700px;height:700px;border-radius:50%;
-  background:radial-gradient(circle,rgba(190,204,120,.16) 0%,transparent 65%);
-  pointer-events:none;animation:glow 9s ease-in-out infinite alternate;
-  z-index:0;
+.hero .wrap{position:relative;z-index:1}
+
+.crumbs{
+  grid-column:1/-1;
+  display:flex;align-items:center;gap:8px;
+  font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(246,244,234,.72);
+  margin-bottom:clamp(28px,3vw,40px);
 }
-@keyframes glow{from{transform:scale(1)}to{transform:scale(1.3) translate(-40px,20px)}}
-.cs-hero-content{position:relative;z-index:1;max-width:1200px;margin:0 auto;width:100%}
-.cs-hero-content::before{content:"";position:absolute;right:-20px;top:50%;transform:translateY(-50%);width:380px;height:340px;background:radial-gradient(circle at 65% 35%,rgba(77,100,10,.06) 0%,transparent 50%),radial-gradient(circle at 45% 65%,rgba(77,100,10,.04) 0%,transparent 50%);border-radius:50%;pointer-events:none;z-index:-1}
+.crumbs a{text-decoration:none;transition:color .18s}
+.crumbs a:hover{color:#fff}
+.crumbs .sep{color:rgba(246,244,234,.36)}
 
-/* Breadcrumb */
-@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
-
-.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:32px;opacity:0;animation:fadeUp .6s var(--ease) forwards 100ms}
-.breadcrumb a,.breadcrumb span{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);text-decoration:none;transition:color var(--dur-fast)}
-.breadcrumb a:hover{color:var(--orange)}
-.breadcrumb .sep{color:var(--gray3)}
-.cs-hero-meta{
-  display:flex;align-items:center;gap:12px;margin-bottom:24px;
-  opacity:0;animation:fadeUp .6s var(--ease) forwards 200ms;
+.hero-copy{grid-column:1/span 7;min-width:0}
+.chips{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(219,227,186,.95);
+  margin-bottom:22px;
 }
-.cs-chip{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--white);border:1px solid rgba(255,255,255,.2);padding:5px 14px;border-radius:100px}
-.cs-chip.active{background:rgba(77,100,10,.15);border-color:rgba(77,100,10,.4);color:var(--orange)}
-.visit-hero-link{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--orange2);text-decoration:none;display:inline-flex;align-items:center;gap:10px;padding:10px 22px;border:1.5px solid rgba(77,100,10,.35);border-radius:4px;background:rgba(77,100,10,.07);transition:background var(--dur-fast),color var(--dur-fast),border-color var(--dur-fast),transform var(--dur-fast);font-family:'DM Sans',sans-serif;font-weight:500}
-.visit-hero-link:hover{background:rgba(77,100,10,.15);border-color:var(--orange2);color:var(--orange2);transform:translateY(-1px)}
-.visit-hero-link svg{width:15px;height:15px;transition:transform var(--dur-mid) var(--ease)}
-.visit-hero-link:hover svg{transform:translateX(4px)}
+.chips .dot{color:rgba(246,244,234,.32)}
 
-.cs-hero h1{
-  font-family:'Playfair Display',Georgia,serif;
-  font-style:normal;
+.hero-title{
+  font-family:var(--serif);
+  font-style:italic;
   font-weight:400;
-  font-size:clamp(44px,7vw,100px);
-  letter-spacing:-1px;
-  line-height:.92;
-  color:var(--white);
-  margin-bottom:28px;
-  opacity:0;animation:fadeUp .8s var(--ease) forwards 300ms;
+  font-size:clamp(38px,4.5vw,62px);
+  line-height:1.05;
+  letter-spacing:-.022em;
+  color:#f4f2ea;
+  max-width:19ch;
 }
-.cs-hero h1 em{font-style:normal;color:var(--orange)}
+.hero-title em{font-style:normal;color:#dbe3ba}
 
-.cs-hero-tagline{
-  font-size:16px;color:#62665a;font-weight:400;
-  max-width:560px;line-height:1.75;margin-bottom:48px;
-  opacity:0;animation:fadeUp .6s var(--ease) forwards 450ms;
+.product{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  margin-top:clamp(26px,3vw,34px);
+  padding-top:20px;
+  border-top:1px solid rgba(246,244,234,.2);
+}
+.product-name{font-size:15.5px;font-weight:600;letter-spacing:.01em;color:#f4f2ea}
+.product-desc{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:rgba(246,244,234,.62)}
+.visit{
+  margin-left:auto;
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:12.5px;font-weight:500;letter-spacing:.04em;
+  color:#eef1dc;text-decoration:none;
+  border:1px solid rgba(219,227,186,.45);
+  background:rgba(219,227,186,.08);
+  border-radius:6px;padding:11px 18px;
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.visit:hover{background:rgba(219,227,186,.2);border-color:#dbe3ba;color:#fff;transform:translateY(-1px)}
+.visit svg{width:14px;height:14px;transition:transform .24s var(--ease)}
+.visit:hover svg{transform:translateX(3px)}
+
+.hero-lede{
+  grid-column:1/span 7;
+  margin-top:26px;
+  font-size:16px;line-height:1.72;
+  color:rgba(246,244,234,.8);
+  max-width:56ch;
 }
 
-/* Quick stats row */
-.cs-quick-stats{
-  display:flex;gap:0;border:1px solid var(--border);width:fit-content;
-  opacity:0;animation:fadeUp .6s var(--ease) forwards 550ms;
+.facts{
+  grid-column:9/span 4;
+  grid-row:2 / span 3;
+  display:flex;flex-direction:column;gap:1px;
+  background:rgba(246,244,234,.18);
+  border:1px solid rgba(246,244,234,.22);
+  border-radius:var(--r);
+  overflow:hidden;
 }
-.cs-stat{padding:16px 32px;border-right:1px solid var(--border);text-align:left}
-.cs-stat:last-child{border-right:none}
-.cs-stat-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);display:block;margin-bottom:4px}
-.cs-stat-val{font-size:16px;color:var(--white);font-weight:500}
+.facts > div{background:rgba(246,244,234,.055);padding:13px 18px;display:flex;flex-direction:column;gap:4px}
+.facts dt{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(246,244,234,.68)}
+.facts dd{font-size:15px;font-weight:500;line-height:1.35;color:#f4f2ea}
 
-/* Scroll cue */
-.cs-hero-art{position:absolute;right:-12px;top:110px;z-index:2;pointer-events:none;opacity:0;animation:fadeUp 1s var(--ease) forwards 800ms}.cs-hero-art svg{width:clamp(260px,32vw,420px);height:auto;display:block;filter:drop-shadow(0 0 60px rgba(0,0,0,.5)) contrast(1.6) saturate(2)}
-@media(max-width:900px){.cs-hero-art{display:none}}
-.cs-scroll-cue{
-  position:absolute;bottom:32px;right:48px;z-index:1;
+/* ---- product frame that breaks out of the hero band ---- */
+.showcase{background:var(--paper);position:relative;z-index:2}
+.showcase .wrap{margin-top:calc(-1 * clamp(80px,10vw,148px))}
+.frame{
+  border:1px solid var(--line-2);
+  border-radius:var(--r-lg);
+  overflow:hidden;
+  background:var(--paper-3);
+  box-shadow:var(--shadow);
+}
+.frame img{width:100%}
+.chrome{
+  display:flex;align-items:center;gap:14px;
+  height:42px;padding:0 18px;
+  background:#e9e6d9;border-bottom:1px solid rgba(65,86,0,.16);
+}
+.dots{display:flex;gap:6px;flex-shrink:0}
+.dots span{width:9px;height:9px;border-radius:50%}
+.dots span:nth-child(1){background:rgba(163,84,47,.45)}
+.dots span:nth-child(2){background:rgba(160,140,40,.42)}
+.dots span:nth-child(3){background:rgba(77,100,10,.38)}
+.url{
+  flex:1;max-width:360px;height:24px;border-radius:12px;
+  background:rgba(255,255,255,.62);border:1px solid rgba(65,86,0,.12);
+  display:flex;align-items:center;padding:0 12px;
+  font-size:11px;letter-spacing:.02em;color:var(--ink-4);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-left:auto;white-space:nowrap}
+.live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--teal)}
+.frame figcaption{
+  display:flex;gap:18px;align-items:baseline;
+  padding:15px 20px;border-top:1px solid var(--line);
+  background:var(--paper);
+}
+.frame figcaption span{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);white-space:nowrap}
+.frame figcaption p{font-size:13.5px;line-height:1.6;color:var(--ink-3);margin:0}
+
+/* ---- 01 problem ---- */
+.stats{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;
+  margin:0 0 32px;
+}
+.body + .stats{margin-top:28px}
+.stat{background:var(--paper-3);padding:24px 22px 22px}
+.stat b{
+  display:block;font-size:clamp(28px,3vw,36px);font-weight:400;line-height:1;
+  letter-spacing:-.02em;color:var(--accent);margin-bottom:12px;
+  font-variant-numeric:tabular-nums;
+}
+.stat span{display:block;font-size:13px;line-height:1.55;color:var(--ink-3);max-width:22ch}
+
+/* ---- notes and quotes ---- */
+.note{
+  margin-top:clamp(24px,2.6vw,32px);
+  padding:20px 24px;
+  border:1px dashed rgba(65,86,0,.3);
+  border-radius:var(--r);
+  background:rgba(77,100,10,.035);
+}
+.note p{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:72ch}
+.note .meta{display:block;margin-bottom:8px;color:var(--accent)}
+.stats + .note{margin-top:0}
+.sec--forest .note{background:rgba(246,244,234,.06);border-color:rgba(213,222,180,.32)}
+.sec--forest .note p{color:rgba(246,244,234,.84)}
+.sec--forest .note .meta{color:#d5deb4}
+
+.quote{
+  margin:40px 0 0;
+}
+.head + .quote{margin-top:0}
+  grid-column:1/-1;
+  padding:clamp(28px,3.4vw,44px) clamp(24px,3vw,40px);
+  border-left:3px solid var(--accent);
+  background:var(--paper-3);
+  border-radius:0 var(--r) var(--r) 0;
+}
+.quote p{
+  font-family:var(--serif);
+  font-size:clamp(20px,2.3vw,27px);
+  line-height:1.4;
+  letter-spacing:-.012em;
+  color:var(--ink);
+  max-width:34ch;
+}
+.quote p em{font-style:italic;color:var(--accent-ink)}
+
+/* ---- 02 research methods ---- */
+/* ---- 03 ideation ---- */
+.sketches{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin:0 0 0;
+}
+figure{margin:0}
+.fig{
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  overflow:hidden;
+  background:var(--paper-3);
+}
+.fig img{width:100%}
+.fig figcaption{padding:12px 16px;border-top:1px solid var(--line);background:var(--paper);font-size:12.5px;line-height:1.55;color:var(--ink-3)}
+.fig figcaption b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-4);font-weight:600;margin-bottom:4px}
+
+.drops{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:1px;background:var(--line);border:1px solid var(--line);
+  border-radius:var(--r);overflow:hidden;
+  margin-top:clamp(32px,3.4vw,44px);
+}
+.drop{background:var(--paper-2);padding:24px 22px}
+.sketches + .drops{margin-top:clamp(32px,3.4vw,44px)}
+.drop h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:18px;line-height:1.22;color:var(--ink);margin-bottom:4px}
+.drop .meta{margin-bottom:12px;display:block}
+.drop p{font-size:14px;line-height:1.65;color:var(--ink-2)}
+.drop p strong{color:var(--clay);font-weight:600;letter-spacing:.02em}
+
+.depgraph{
+  margin-top:clamp(32px,3.4vw,44px);
+  padding:26px 24px 24px;
+  border:1px solid var(--line-2);
+  border-radius:var(--r-lg);
+  background:rgba(77,100,10,.05);
+}
+.dep-row{display:flex;align-items:stretch;margin:4px 0 18px}
+.dep-node{
+  flex:1 1 0;min-width:0;padding:14px;
+  border:1px solid var(--line);border-radius:var(--r);
+  background:var(--paper);
+  display:flex;flex-direction:column;gap:4px;
+}
+.dep-node--source{border-color:rgba(77,100,10,.45);background:rgba(77,100,10,.08)}
+.dep-node--out{background:var(--paper-3);border-style:dashed}
+.dep-node .meta{font-size:10.5px}
+.dep-node--source .meta{color:var(--accent)}
+.dep-node strong{font-size:14px;font-weight:600;line-height:1.3;color:var(--ink)}
+.dep-node em{font-style:normal;font-size:12px;line-height:1.5;color:var(--ink-4)}
+.dep-link{position:relative;flex:0 0 22px;align-self:center;height:1px;background:var(--line-2)}
+.dep-link::after{content:'';position:absolute;right:1px;top:-2.5px;width:5px;height:5px;border-top:1px solid var(--line-2);border-right:1px solid var(--line-2);transform:rotate(45deg)}
+.depgraph figcaption{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:74ch}
+
+/* ---- 04 design ---- */
+.lead-fig{margin:0}
+.lead-fig .fig figcaption{padding:14px 20px;font-size:13.5px}
+
+.decision{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);row-gap:24px;
+  align-items:start;
+  padding-top:clamp(32px,3.4vw,44px);
+  margin-top:clamp(32px,3.4vw,44px);
+  border-top:1px solid var(--line);
+}
+.decision-text{grid-column:1/span 5}
+.decision-art{grid-column:6/-1;display:grid;gap:16px}
+.decision--mirror .decision-text{grid-column:8/-1;grid-row:1}
+.decision--mirror .decision-art{grid-column:1/span 7;grid-row:1}
+/* the flagship comparison runs full width beneath its argument */
+.decision--wide .decision-art{grid-column:1/-1;margin-top:28px}
+.decision .eyebrow{margin-bottom:12px}
+.decision .h3{margin-bottom:14px}
+.decision .body + .body{margin-top:14px}
+
+.pair{display:grid;grid-template-columns:minmax(0,.46fr) minmax(0,1fr);gap:16px;align-items:start}
+.pair .fig:first-child{align-self:start}
+.decision--wide .pair{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px}
+.decision--wide .pair .fig:first-child{align-self:end}
+
+.pin-legend{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px}
+.pin-legend li{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;line-height:1.55;color:var(--ink-3)}
+.pin-legend b{
+  flex-shrink:0;width:19px;height:19px;border-radius:50%;
+  border:1px solid var(--accent);color:var(--accent-ink);
+  font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px;
+}
+.pin-legend strong{color:var(--ink);font-weight:600}
+.fig--pins{position:relative}
+.pin{
+  position:absolute;z-index:2;width:22px;height:22px;border-radius:50%;
+  background:#f4f2ea;border:1px solid var(--accent);color:var(--accent-ink);
+  font-size:10.5px;font-weight:600;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 10px rgba(35,46,5,.3);transform:translate(-50%,-50%);
+}
+
+/* interaction schematic */
+.schematic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.sch{border:1px solid var(--line);border-radius:var(--r);background:var(--paper-2);padding:16px 16px 14px}
+.sch-tag{display:inline-block;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-4);margin-bottom:12px}
+.sch-tag--bad{color:var(--clay)}
+.sch-tag--good{color:var(--teal)}
+.sch-row{
+  display:flex;align-items:center;gap:9px;
+  padding:9px 10px;border-bottom:1px solid var(--line);
+  font-size:13px;color:var(--ink-2);line-height:1.4;
+}
+.sch-row span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-grow{flex:1}
+.sch-btn{
+  font-size:11px;letter-spacing:.03em;border:1px solid var(--line-2);border-radius:4px;
+  padding:4px 10px;color:var(--ink-4);white-space:nowrap;flex-shrink:0;
+}
+.sch-btn--solid{background:var(--accent);border-color:var(--accent);color:#fff}
+.sch-box{width:12px;height:12px;border:1px solid var(--line-2);border-radius:2px;flex-shrink:0;background:var(--paper)}
+.sch-box--on{background:var(--accent);border-color:var(--accent);position:relative}
+.sch-box--on::after{content:'';position:absolute;left:3.5px;top:1px;width:3px;height:6px;border:solid #fff;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.sch-bar{
+  margin-top:12px;display:flex;align-items:center;gap:9px;
+  background:var(--paper-3);border:1px solid var(--line-2);border-radius:5px;
+  padding:8px 10px;font-size:12px;color:var(--ink);
+}
+.sch-bar strong{font-weight:600;margin-right:auto}
+.sch-foot{margin-top:12px;font-size:11.5px;line-height:1.55;color:var(--ink-4)}
+.sch-foot--good{color:var(--accent-ink)}
+.schematic-note{margin-top:14px;font-size:12.5px;line-height:1.6;color:var(--ink-4);font-style:italic}
+
+.trio{
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  column-gap:var(--col-gap);row-gap:16px;
+  align-items:start;
+  margin-top:clamp(36px,3.8vw,52px);
+}
+/* 4 / 5 / 3 columns: the portrait rail stays near native resolution */
+.trio > :nth-child(1){grid-column:1/span 4}
+.trio > :nth-child(2){grid-column:5/span 5}
+.trio > :nth-child(3){grid-column:10/-1}
+
+/* ---- 05 outcomes ---- */
+.rounds{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);
+  border-radius:var(--r);overflow:hidden;
+}
+.round{background:var(--paper);padding:24px 22px;display:flex;flex-direction:column}
+.round-n{font-size:26px;font-weight:500;line-height:1;letter-spacing:-.02em;color:var(--accent);opacity:.5;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.round-tag{display:block;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--accent);margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line);line-height:1.5}
+.round p{font-size:14px;line-height:1.65;color:var(--ink-2)}
+.round p strong{color:var(--ink);font-weight:600}
+
+.block{margin-top:clamp(40px,4.2vw,56px);padding-top:clamp(30px,3.2vw,40px);border-top:1px solid rgba(213,222,180,.28)}
+.block-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.block-n{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:#d5deb4;font-weight:600;font-variant-numeric:tabular-nums}
+.block-head h3{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(21px,2.1vw,26px);line-height:1.2;color:var(--paper)}
+
+.metrics{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.2);
+  border-radius:var(--r);overflow:hidden;
+}
+.metric{background:var(--paper);padding:24px 22px 20px;display:flex;flex-direction:column;min-width:0}
+.metric .meta{color:var(--accent);padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.metric b{font-size:clamp(34px,3.4vw,46px);font-weight:400;line-height:.95;letter-spacing:-.02em;color:var(--ink);margin-bottom:14px;font-variant-numeric:tabular-nums}
+.metric b span{font-size:.46em;letter-spacing:0;color:var(--accent);margin-left:2px;font-weight:500}
+.metric p{font-size:14px;line-height:1.6;color:var(--ink);font-weight:500;margin-bottom:16px}
+.metric small{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;line-height:1.6;color:var(--ink-4)}
+.metric small strong{color:var(--ink-3);font-weight:600}
+
+.launches{background:var(--paper);border:1px solid rgba(255,255,255,.14);border-radius:var(--r);padding:6px 26px}
+.launch{display:grid;grid-template-columns:118px minmax(0,1fr);gap:28px;padding:22px 0;border-bottom:1px solid var(--line)}
+.launch:last-child{border-bottom:none}
+.launch .meta{color:var(--accent);padding-top:2px}
+.launch p{font-size:14px;line-height:1.7;color:var(--ink-2);max-width:70ch}
+.launch p strong{color:var(--ink);font-weight:600}
+
+.claims{background:var(--paper);border:1px solid rgba(255,255,255,.16);border-radius:var(--r);padding:24px 26px}
+.claims .meta{color:var(--clay);padding-bottom:12px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.claims ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.claims li{position:relative;padding-left:16px;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.claims li::before{content:'';position:absolute;left:0;top:9px;width:5px;height:5px;border-radius:50%;background:var(--clay);opacity:.55}
+
+.learn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.18);border-radius:var(--r);overflow:hidden}
+.learn-item{background:var(--paper);padding:24px 22px}
+.learn-n{display:block;font-size:11.5px;letter-spacing:.14em;color:var(--accent);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.learn-item h4{font-family:var(--serif);font-style:italic;font-weight:400;font-size:18px;line-height:1.28;color:var(--ink)}
+
+/* ---- closing ---- */
+.next{padding:var(--sec-y) var(--gutter);background:var(--paper-2);border-top:1px solid var(--line)}
+.next .wrap{align-items:center}
+.next-copy{grid-column:1/span 8}
+.next .meta{margin-bottom:14px;display:block}
+.next-title{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(32px,4.2vw,52px);line-height:1.04;letter-spacing:-.015em;color:var(--ink)}
+.next-sub{font-size:14px;color:var(--ink-3);margin-top:12px}
+.next-cta{grid-column:10/-1;justify-self:end}
+.link-btn{
+  display:inline-flex;align-items:center;gap:12px;
+  font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);text-decoration:none;
+  border:1px solid var(--accent);border-radius:6px;padding:14px 26px;
+  transition:background .18s,color .18s;
+}
+.link-btn:hover{background:var(--accent);color:#fff}
+.link-btn svg{width:14px;height:14px}
+
+.cta{padding:var(--sec-y) var(--gutter);background:var(--paper)}
+.cta-head{grid-column:1/span 6}
+.cta-head h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,3.8vw,48px);line-height:1.06;letter-spacing:-.018em;color:var(--ink);margin-top:18px}
+.cta-body{grid-column:7/span 6;padding-top:6px}
+.cta-body p{font-size:16px;line-height:1.72;color:var(--ink-2);max-width:46ch}
+.cta-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:28px}
+.btn-primary{
+  display:inline-flex;align-items:center;height:46px;padding:0 24px;
+  border-radius:99px;background:var(--accent);color:#fff;text-decoration:none;
+  font-size:13.5px;font-weight:500;transition:background .2s;
+}
+.btn-primary:hover{background:#3d4f08}
+.cta-link{font-size:13.5px;font-weight:500;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-2);padding-bottom:3px;transition:color .2s,border-color .2s}
+.cta-link:hover{color:var(--accent);border-color:var(--accent)}
+
+footer{background:var(--paper);border-top:1px solid var(--line);padding:32px var(--gutter)}
+.footer-inner{
+  max-width:calc(var(--container) + 2 * var(--gutter));
+  margin-inline:auto;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+}
+.footer-logo{font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3);text-decoration:none;transition:color .2s}
+.footer-logo:hover{color:var(--ink)}
+footer p{font-size:12.5px;color:var(--ink-4)}
+.footer-link{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);text-decoration:none;transition:color .2s}
+.footer-link:hover{color:var(--accent)}
+
+/* toast */
+.toast{
+  position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--paper-3);border:1px solid var(--line-2);border-radius:6px;
+  padding:14px 22px;font-size:13px;color:var(--ink);z-index:200;
   display:flex;align-items:center;gap:10px;
-  opacity:0;animation:fadeUp .6s var(--ease) forwards 700ms;
+  transition:transform .32s var(--ease),opacity .32s;opacity:0;pointer-events:none;
 }
-.cs-scroll-cue span{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2)}
-.cs-scroll-btn{width:34px;height:34px;border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--gray2);animation:bob 2.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
-@keyframes imgReveal{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
-
-/* ============================================================
-   HERO IMAGE , full-width project screenshot
-   ============================================================ */
-.cs-hero-image{
-  background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
-  padding:64px 48px;display:flex;align-items:center;justify-content:center;
-  position:relative;overflow:hidden;
-}
-.cs-hero-image::before{
-  content:'';position:absolute;inset:0;
-  background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(13,107,94,.08) 0%,transparent 70%);
-}
-.cs-hero-image .screen-wrap{
-  width:90%;max-width:900px;border-radius:10px;overflow:hidden;
-  
-  box-shadow:0 40px 100px rgba(0,0,0,.5);
-  transform:translateY(0);
-  transition:transform .6s var(--ease);
-  position:relative;z-index:1;
-}
-.cs-hero-image:hover .screen-wrap{transform:translateY(-8px)}
-/* Mockup window chrome */
-.screen-chrome{height:32px;background:#1a1a1a;display:flex;align-items:center;padding:0 14px;gap:7px;border-bottom:1px solid rgba(255,255,255,.06)}
-.s-dot{width:10px;height:10px;border-radius:50%}
-.screen-body-mock{background:var(--bg3);padding:0;min-height:380px;position:relative;overflow:hidden}
-/* Dashboard mockup , drawn in CSS/HTML to replicate the EMS UI feel */
-.mock-dashboard{display:flex;min-height:380px}
-.mock-sidebar{width:180px;background:#141414;border-right:1px solid rgba(255,255,255,.06);padding:20px 0;flex-shrink:0}
-.mock-sidebar-logo{padding:0 16px 20px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:12px}
-.mock-logo-block{display:flex;gap:3px}
-.mock-logo-sq{width:12px;height:12px;border-radius:2px}
-.mock-nav-item{padding:9px 16px;font-size:11px;color:rgba(255,255,255,.35);display:flex;align-items:center;gap:8px;transition:background .2s}
-.mock-nav-item.active{background:rgba(77,100,10,.12);color:var(--orange)}
-.mock-nav-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.15);flex-shrink:0}
-.mock-nav-dot.active{background:var(--orange)}
-.mock-main{flex:1;padding:20px;background:var(--bg3)}
-.mock-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.mock-date{font-size:10px;color:rgba(255,255,255,.3)}
-.mock-cta-btn{background:var(--orange);color:#fff;font-size:9px;padding:5px 12px;border-radius:3px;letter-spacing:.5px}
-.mock-welcome{background:linear-gradient(135deg,#1a2a26,#1e3530);border-radius:8px;padding:16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
-.mock-welcome-text{font-size:16px;color:#7dd3c8;font-weight:300;line-height:1.3}
-.mock-bear{font-size:32px}
-.mock-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
-.mock-card{background:#1a1a1a;border-radius:6px;padding:10px;border:1px solid rgba(255,255,255,.06)}
-.mock-card-title{font-size:9px;color:var(--orange);margin-bottom:4px}
-.mock-card-sprint{font-size:8px;color:rgba(255,255,255,.3)}
-.mock-todo{background:#1a1a1a;border-radius:6px;padding:12px;border:1px solid rgba(255,255,255,.06)}
-.mock-todo-header{display:flex;justify-content:space-between;margin-bottom:8px}
-.mock-todo-title{font-size:9px;color:rgba(255,255,255,.5)}
-.mock-todo-see{font-size:8px;color:var(--orange)}
-.mock-todo-item{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.04)}
-.mock-checkbox{width:10px;height:10px;border:1px solid rgba(255,255,255,.2);border-radius:2px;flex-shrink:0}
-.mock-todo-text{font-size:8px;color:var(--orange)}
-.mock-aside{width:200px;background:#141414;border-left:1px solid rgba(255,255,255,.06);padding:20px 14px;flex-shrink:0}
-.mock-aside-title{font-size:9px;color:rgba(255,255,255,.4);letter-spacing:1px;margin-bottom:10px}
-.mock-member{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.mock-avatar{width:22px;height:22px;border-radius:50%;flex-shrink:0}
-.mock-member-name{font-size:8px;color:rgba(255,255,255,.5)}
-.mock-donut{width:80px;height:80px;margin:16px auto;position:relative}
-.mock-donut svg{transform:rotate(-90deg)}
-
-/* ============================================================
-   CONTENT SECTIONS
-   ============================================================ */
-.cs-section{padding:96px 48px;border-bottom:1px solid var(--border)}
-.cs-section.dark{background:var(--bg2)}
-.cs-section.darker{background:#0b0b0b}
-.cs-inner{max-width:1200px;margin:0 auto}
-
-.section-kicker{display:block;font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--orange);margin-bottom:16px}
-.section-num{display:block;font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--gray2);margin-bottom:6px}
-
-/* Two-column layout */
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
-.two-col-wide{display:grid;grid-template-columns:320px 1fr;gap:80px;align-items:start}
-.two-col-wide.right{grid-template-columns:1fr 320px}
-
-.cs-h2{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,5vw,64px);letter-spacing:-1px;line-height:.95;color:var(--white);margin-bottom:16px}
-.cs-h3{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(20px,2.5vw,30px);letter-spacing:-0.5px;color:var(--white);margin-bottom:12px}
-.cs-body{font-size:15px;color:#44473d;font-weight:400;line-height:1.8;max-width:60ch}
-.cs-body+.cs-body{margin-top:16px}
-.cs-body strong{color:var(--white);font-weight:400}
-
-/* Label , left side of two-col-wide */
-.cs-label-col{padding-top:4px}
-.cs-label-col .cs-h3{font-size:18px;color:rgba(240,236,228,.45)}
-
-/* ============================================================
-   PROBLEM + OVERVIEW
-   ============================================================ */
-.highlight-box{
-  background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--orange);
-  padding:24px 28px;border-radius:0 4px 4px 0;margin-top:24px;
-}
-.highlight-box p{font-size:15px;color:#3f4239;line-height:1.75;font-weight:400}
-.highlight-box strong{color:var(--white);font-weight:400}
-
-/* MY CONTRIBUTION */
-.my-role-section{padding:80px 48px;border-bottom:1px solid var(--border)}
-.my-role-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:40px}
-.my-role-col{background:var(--bg2);padding:36px 32px}
-.my-role-col h4{font-family:'DM Sans',sans-serif;font-size:22px;letter-spacing:2px;margin-bottom:20px}
-.my-role-col h4.owned{color:var(--orange)}
-.my-role-col h4.team{color:var(--gray2)}
-.role-list{display:flex;flex-direction:column;gap:20px}
-.role-item{border-bottom:1px solid var(--border);padding-bottom:16px}
-.role-item:last-child{border-bottom:none;padding-bottom:0}
-.role-item-title{display:block;font-size:13.5px;font-weight:500;color:var(--white);margin-bottom:4px;padding-left:14px;position:relative}
-.role-item-title::before{content:'';position:absolute;left:0;top:5px;width:6px;height:6px;border-radius:50%}
-.my-role-col.owned .role-item-title::before{background:var(--orange)}
-.my-role-col.team .role-item-title::before{background:var(--gray2)}
-.role-item-desc{display:block;font-size:13.5px;color:var(--gray);line-height:1.6;padding-left:14px}
-.tools-strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:24px}
-.tool-tag{font-size:10px;color:var(--orange);border:1px solid rgba(77,100,10,.25);padding:4px 12px;border-radius:14px}
-
-/* DUAL IMPACT */
-.impact-split{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:48px}
-.impact-col{background:var(--bg2);padding:32px 30px}
-.impact-list{display:flex;flex-direction:column;gap:12px}
-
-/* Impact col labels  more prominent */
-.impact-col-label{font-family:'DM Sans',sans-serif;font-size:13px;letter-spacing:.5px;text-transform:uppercase;font-weight:600;margin-bottom:20px;display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--border)}
-.impact-col-label.user{color:var(--accent2,var(--orange))}
-.impact-col-label.business{color:var(--orange)}
-.impact-col-label svg{width:16px;height:16px;flex-shrink:0}
-
-/* Impact items  stacked layout, dot sits before <strong> */
-.impact-item{display:flex;flex-direction:column;gap:4px;padding-top:14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.05)}
-.impact-item:last-child{border-bottom:none;padding-bottom:0}
-.impact-item::before{display:none}
-.impact-item strong{font-size:13.5px;color:var(--white);font-weight:500;display:flex;align-items:center;gap:7px}
-.impact-item strong::before{content:'';width:5px;height:5px;border-radius:50%;flex-shrink:0}
-.impact-col.user .impact-item strong::before{background:var(--accent2,var(--orange))}
-.impact-col.business .impact-item strong::before{background:var(--orange)}
-.impact-col .impact-item{font-size:13.5px;color:#62665a;line-height:1.65}
-
-/* PROCESS SECTION */
-.process-section{padding:80px 48px;border-bottom:1px solid var(--border);background:var(--bg2)}
-.pflow-steps{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--border);margin-top:40px}
-.pflow-step{background:var(--bg);padding:28px 22px;opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-.pflow-step.revealed{opacity:1;transform:translateY(0)}
-.pflow-step:nth-child(1){transition-delay:0ms}
-.pflow-step:nth-child(2){transition-delay:60ms}
-.pflow-step:nth-child(3){transition-delay:120ms}
-.pflow-step:nth-child(4){transition-delay:180ms}
-.pflow-step:nth-child(5){transition-delay:240ms}
-.pflow-step:nth-child(6){transition-delay:300ms}
-.step-circle{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--orange);display:flex;align-items:center;justify-content:center;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--orange);margin-bottom:16px;background:var(--bg)}
-.pflow-step h4{font-size:13px;font-weight:500;color:var(--white);margin-bottom:8px;letter-spacing:.3px}
-.pflow-step p{font-size:12px;color:var(--gray);line-height:1.65}
-.constraint-box{background:var(--bg3);border:1px solid rgba(255,255,255,.06);border-left:3px solid var(--orange);padding:24px 28px;border-radius:0 6px 6px 0;margin-top:32px}
-.constraint-label{font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--orange);margin-bottom:10px;display:block}
-.constraint-box p{font-size:14px;color:#3f4239;line-height:1.8}
-.constraint-box strong{color:var(--white);font-weight:500}
-
-/* ============================================================
-   PROCESS STEPS TIMELINE
-   ============================================================ */
-.process-timeline{display:flex;flex-direction:column;gap:0;margin-top:48px}
-.process-step{
-  display:flex;gap:32px;padding:32px 0;border-bottom:1px solid var(--border);
-  opacity:0;transform:translateX(-20px);
-  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);
-}
-.process-step.revealed{opacity:1;transform:translateX(0)}
-.process-step:nth-child(1){transition-delay:0ms}
-.process-step:nth-child(2){transition-delay:80ms}
-.process-step:nth-child(3){transition-delay:160ms}
-.process-step:nth-child(4){transition-delay:240ms}
-.process-step:last-child{border-bottom:none}
-.step-num{font-family:'DM Sans',sans-serif;font-size:52px;color:rgba(77,100,10,.15);line-height:1;min-width:64px;flex-shrink:0}
-.step-content h4{font-size:18px;font-weight:500;color:var(--white);margin-bottom:8px}
-.step-content p{font-size:14px;color:var(--gray);line-height:1.75}
-
-/* ============================================================
-   PAIN POINT CARDS , matching the Figma screenshot style
-   ============================================================ */
-.pain-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:48px}
-.pain-item{
-  background:var(--bg);padding:0;
-  opacity:0;transform:translateY(20px);
-  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);
-  display:flex;flex-direction:column;height:100%;
-}
-.pain-item.revealed{opacity:1;transform:translateY(0)}
-.pain-item:nth-child(1){transition-delay:0ms}
-.pain-item:nth-child(2){transition-delay:80ms}
-.pain-item:nth-child(3){transition-delay:160ms}
-.pain-item:nth-child(4){transition-delay:240ms}
-.pain-top{padding:36px 28px 28px;background:var(--bg2);border-bottom:1px solid var(--border);flex:1}
-.pain-num{font-family:'DM Sans',sans-serif;font-size:64px;color:rgba(77,100,10,.2);line-height:1;margin-bottom:12px}
-.pain-top h4{font-size:15px;font-weight:400;color:var(--white);line-height:1.4}
-.arrow-down{display:flex;align-items:center;justify-content:center;padding:12px;color:var(--gray2)}
-.pain-solution{padding:24px 28px;background:var(--teal);min-height:120px}
-.pain-solution .sol-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:10px;display:block}
-.pain-solution p{font-size:13px;color:rgba(255,255,255,.75);line-height:1.6}
-.pain-solution strong{color:#fff}
-
-/* ============================================================
-   RESEARCH GRID
-   ============================================================ */
-.research-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);margin-top:48px}
-.research-card{
-  background:var(--bg2);padding:32px 28px;
-  opacity:0;transform:translateY(16px);
-  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);
-}
-.research-card.revealed{opacity:1;transform:translateY(0)}
-.research-card:nth-child(1){transition-delay:0ms}
-.research-card:nth-child(2){transition-delay:80ms}
-.research-card:nth-child(3){transition-delay:160ms}
-.research-icon{margin-bottom:16px;color:var(--orange)}
-.research-icon svg{width:28px;height:28px}
-.research-card h4{font-size:16px;font-weight:500;color:var(--white);margin-bottom:10px}
-.research-card p{font-size:14px;color:var(--gray);line-height:1.7}
-
-/* ============================================================
-   WIREFRAME GRID
-   ============================================================ */
-.wireframe-note{
-  background:var(--bg3);border:1px solid var(--border);padding:20px 24px;
-  border-radius:4px;margin-bottom:32px;
-  display:flex;gap:12px;align-items:flex-start;
-}
-.wireframe-note .wi{color:var(--orange);flex-shrink:0;margin-top:2px}
-.wireframe-note p{font-size:14px;color:var(--gray);line-height:1.6}
-.wireframe-grid{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
-}
-.wf-card{
-  background:var(--bg3);border:1px solid var(--border);border-radius:6px;overflow:hidden;
-  opacity:0;transform:scale(.95);
-  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);
-}
-.wf-card.revealed{opacity:1;transform:scale(1)}
-.wf-card:nth-child(n){transition-delay:calc(var(--i,0)*60ms)}
-.wf-card-inner{padding:12px;min-height:120px;background:var(--bg4);display:flex;flex-direction:column;gap:6px}
-.wf-row{height:7px;border-radius:3px;background:rgba(255,255,255,.08)}
-.wf-row.accent{background:rgba(77,100,10,.2)}
-.wf-row.wide{width:85%}.wf-row.mid{width:60%}.wf-row.short{width:40%}
-.wf-box{flex:1;border-radius:4px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.06)}
-.wf-label{padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray2);background:var(--bg3)}
-
-/* Wireframe image grid , replacing old CSS wireframe cards */
-.wireframe-image-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:32px}
-.wf-image-card{border:1px solid var(--border);border-radius:6px;overflow:hidden;background:var(--bg3)}
-.wf-image-card img{width:100%;display:block;}
-
-/* Final design single image */
-.final-design-single{margin-top:32px}
-.final-design-img{width:100%;display:block;border-radius:8px;}
-
-/* ============================================================
-   DESIGN DECISIONS , before/after
-   ============================================================ */
-.decision-list{display:flex;flex-direction:column;gap:1px;background:var(--border);margin-top:48px}
-.decision-item{
-  display:grid;grid-template-columns:1fr 24px 1fr;gap:0;
-  background:var(--bg);
-  opacity:0;transform:translateY(12px);
-  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);
-}
-.decision-item.revealed{opacity:1;transform:translateY(0)}
-.decision-item:nth-child(1){transition-delay:0ms}
-.decision-item:nth-child(2){transition-delay:80ms}
-.decision-item:nth-child(3){transition-delay:160ms}
-.decision-item:nth-child(4){transition-delay:240ms}
-.decision-before,.decision-after{padding:24px 28px}
-.decision-before{background:var(--bg2);border-right:1px solid var(--border)}
-.decision-after{background:var(--bg)}
-.decision-arrow{display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--orange);font-size:16px}
-.dec-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);margin-bottom:8px;display:block}
-.dec-label.after{color:var(--orange)}
-.decision-before h4,.decision-after h4{font-size:15px;font-weight:400;color:var(--white);margin-bottom:6px}
-.decision-before p,.decision-after p{font-size:13px;color:var(--gray);line-height:1.6}
-.decision-after p{color:#3a3d34}
-
-/* ============================================================
-   FINAL DESIGN SHOWCASE
-   ============================================================ */
-/* Showcase grid is now replaced by single final design image */
-.showcase-card{
-  background:var(--bg3);border:1px solid var(--border);border-radius:8px;overflow:hidden;
-  opacity:0;transform:translateY(20px);
-  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease),border-color var(--dur-mid);
-}
-.showcase-card.revealed{opacity:1;transform:translateY(0)}
-.showcase-card:hover{border-color:rgba(77,100,10,.3)}
-.showcase-card-visual{min-height:200px;background:var(--bg4);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:24px}
-.showcase-card-info{padding:20px 24px;border-top:1px solid var(--border)}
-.showcase-card-info h4{font-size:15px;font-weight:500;color:var(--white);margin-bottom:6px}
-.showcase-card-info p{font-size:13px;color:var(--gray);line-height:1.6}
-
-/* Task detail mockup */
-.task-mock{width:90%;background:var(--bg);border-radius:6px;padding:14px;}
-.task-mock-header{font-size:11px;color:var(--orange);margin-bottom:8px;font-family:'DM Sans',sans-serif;letter-spacing:1px}
-.task-mock-title{font-size:13px;color:var(--white);margin-bottom:10px;font-weight:400;line-height:1.4}
-.task-mock-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.05)}
-.task-mock-key{font-size:10px;color:rgba(255,255,255,.3)}
-.task-mock-val{font-size:10px;color:var(--white)}
-.task-mock-badge{font-size:9px;padding:2px 7px;border-radius:2px}
-.badge-started{background:rgba(34,197,94,.2);color:#22c55e}
-.badge-urgent{background:rgba(239,68,68,.2);color:#ef4444}
-
-/* Mobile mockup */
-.mobile-mock-wrap{display:flex;gap:12px;align-items:flex-end}
-.mobile-mock{width:120px;background:var(--bg);border-radius:14px;overflow:hidden;}
-.mobile-notch{height:16px;background:#111;display:flex;align-items:center;justify-content:center}
-.mobile-notch-pill{width:40px;height:4px;background:rgba(255,255,255,.15);border-radius:2px}
-.mobile-body{padding:10px}
-.mobile-row{height:7px;border-radius:3px;background:rgba(255,255,255,.08);margin-bottom:6px}
-.mobile-row.accent{background:rgba(77,100,10,.25);width:60%}
-.mobile-row.short{width:40%}
-.mobile-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
-.mobile-cell{height:32px;border-radius:4px;background:rgba(255,255,255,.05)}
-
-/* ============================================================
-   METRICS , outcome numbers
-   ============================================================ */
-.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-top:48px}
-.metric-item{
-  background:var(--bg);padding:40px 28px;text-align:center;
-  opacity:0;transform:translateY(16px);
-  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);
-}
-.metric-item.revealed{opacity:1;transform:translateY(0)}
-.metric-item:nth-child(1){transition-delay:0ms}
-.metric-item:nth-child(2){transition-delay:80ms}
-.metric-item:nth-child(3){transition-delay:160ms}
-.metric-item:nth-child(4){transition-delay:240ms}
-.metric-num{font-family:'DM Sans',sans-serif;font-size:56px;letter-spacing:2px;color:var(--white);line-height:1;margin-bottom:8px;display:block}
-.metric-num span{color:var(--orange)}
-.metric-label{font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gray)}
-
-/* ============================================================
-   REFLECTION
-   ============================================================ */
-.reflection-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);margin-top:48px}
-.reflection-card{
-  background:var(--bg2);padding:40px 36px;
-  opacity:0;transform:translateY(16px);
-  transition:opacity var(--dur-slow) var(--ease),transform var(--dur-slow) var(--ease);
-}
-.reflection-card.revealed{opacity:1;transform:translateY(0)}
-.reflection-card:nth-child(1){transition-delay:0ms}
-.reflection-card:nth-child(2){transition-delay:80ms}
-.reflection-card:nth-child(3){transition-delay:160ms}
-.reflection-card:nth-child(4){transition-delay:240ms}
-.reflection-card h4{font-size:18px;font-weight:500;color:var(--white);margin-bottom:12px}
-.reflection-card p{font-size:14px;color:var(--gray);line-height:1.75}
-
-/* ============================================================
-   NEXT PROJECT
-   ============================================================ */
-.next-project{padding:96px 48px;border-top:1px solid var(--border);background:var(--bg2)}
-.next-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:32px}
-.next-label{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray2);display:block;margin-bottom:12px}
-.next-title{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,6vw,72px);letter-spacing:2px;color:var(--white);line-height:.95}
-.next-cta{
-  display:flex;align-items:center;gap:12px;
-  font-size:11px;letter-spacing:2px;text-transform:uppercase;
-  color:var(--orange);text-decoration:none;white-space:nowrap;
-  border:1px solid var(--orange);padding:14px 28px;border-radius:2px;
-  transition:background var(--dur-fast),color var(--dur-fast);min-height:44px;flex-shrink:0;
-}
-.next-cta:hover{background:var(--orange);color:#fff}
-
-/* CTA */
-.cta-section{padding:96px 48px;text-align:center;position:relative;overflow:hidden;background:var(--bg)}
-.cta-section::before{content:'RARASPACE';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'DM Sans',sans-serif;font-size:clamp(60px,12vw,180px);color:rgba(77,100,10,.03);letter-spacing:10px;pointer-events:none;white-space:nowrap}
-.cta-section h2{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(36px,6vw,80px);letter-spacing:3px;color:var(--white);margin-bottom:12px;line-height:.95}
-.cta-section p{font-size:16px;color:var(--gray);font-weight:300;margin-bottom:40px}
-.cta-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-.btn-primary{font-size:11px;letter-spacing:2px;text-transform:uppercase;background:var(--orange);color:#fff;padding:13px 28px;border-radius:2px;text-decoration:none;transition:background var(--dur-fast);display:inline-flex;align-items:center;min-height:44px}
-.btn-primary:hover{background:var(--orange2)}
-.btn-outline{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--white);border:1px solid rgba(255,255,255,.2);padding:13px 28px;border-radius:2px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;transition:border-color var(--dur-fast)}
-.btn-outline:hover{border-color:rgba(255,255,255,.6)}
-
-/* Toast */
-.toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:1px solid var(--border);padding:14px 22px;border-radius:2px;font-size:13px;color:var(--white);z-index:200;display:flex;align-items:center;gap:10px;transition:transform var(--dur-mid) var(--ease),opacity var(--dur-mid);opacity:0;pointer-events:none}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-.toast-dot{width:7px;height:7px;background:var(--success);border-radius:50%;flex-shrink:0}
+.toast-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0}
 
-footer{padding:24px 48px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--bg)}
-.footer-logo{font-family:'DM Sans',sans-serif;font-size:15px;letter-spacing:3px;color:var(--gray2);text-decoration:none}
-.footer-logo:hover{color:var(--white)}
-footer p{font-size:12px;color:var(--gray2)}
+/* ---- embedded in the portfolio shell ---- */
+.embed-view #progress{top:0}
+.embed-view .hero{padding-top:clamp(28px,3.4vw,44px)}
 
-/* REDUCED MOTION */
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.cs-hero-meta,.cs-hero h1,.cs-hero-tagline,.cs-quick-stats,.cs-scroll-cue{opacity:1;transform:none}}
+/* ---- motion ---- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.fade{opacity:0;animation:fadeUp .7s var(--ease) forwards}
+.fade-1{animation-delay:.05s}.fade-2{animation-delay:.15s}.fade-3{animation-delay:.25s}.fade-4{animation-delay:.35s}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+  .fade{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+}
 
-/* RESPONSIVE */
+/* ---- responsive ---- */
 @media(max-width:1024px){
-  .pain-grid{grid-template-columns:1fr 1fr}
-  .metrics-grid{grid-template-columns:1fr 1fr}
-  .wireframe-grid{grid-template-columns:repeat(3,1fr)}
-  .pflow-steps{grid-template-columns:1fr 1fr}
-  .impact-split{grid-template-columns:1fr 1fr}
+  :root{--sec-y:64px}
+  .head .h2,.head .lede{grid-column:1/-1}
+  .head .lede{max-width:60ch}
+  .hero-copy,.hero-lede{grid-column:1/-1}
+  .facts{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin-top:32px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sketches{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sketches .fig:last-child{grid-column:1/-1}
+  .drops{grid-template-columns:1fr}
+  .decision{display:block}
+  .decision-text,.decision-art{max-width:100%}
+  .decision-art{margin-top:24px}
+  .pair{grid-template-columns:minmax(0,.5fr) minmax(0,1fr)}
+  .trio{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+  .trio > :nth-child(1),.trio > :nth-child(2),.trio > :nth-child(3){grid-column:auto}
+  .trio > :nth-child(3){grid-column:1/-1;max-width:340px}
+  .rounds{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .learn{grid-template-columns:1fr}
+  .next-copy,.next-cta{grid-column:1/-1;justify-self:start}
+  .cta-head,.cta-body{grid-column:1/-1}
+  .cta-body{padding-top:24px}
 }
-@media(max-width:700px){
-  .pflow-steps{grid-template-columns:1fr}
+@media(max-width:640px){
+  :root{--sec-y:52px;--col-gap:16px}
+  .hero{padding-bottom:clamp(96px,22vw,140px)}
+  .hero-title{font-size:clamp(32px,8.4vw,40px)}
+  .h2{font-size:clamp(28px,7.6vw,36px)}
+  .facts{grid-template-columns:1fr}
+  .stats,.metrics{grid-template-columns:1fr}
+  .sketches{grid-template-columns:1fr}
+  .trio{grid-template-columns:1fr}
+  .trio > :nth-child(3){grid-column:auto;max-width:none}
+  .pair,.decision--wide .pair{grid-template-columns:1fr}
+  .pin-legend{grid-template-columns:1fr}
+  .schematic{grid-template-columns:1fr}
+  .lead-fig{margin-bottom:32px}
+  .block-head{gap:8px}
+  .launch{grid-template-columns:1fr;gap:8px}
+  .launches{padding:4px 18px}
+  .claims{padding:20px 18px}
+  .footer-inner{flex-direction:column;text-align:center;gap:10px}
+  .next-cta{justify-self:start}
 }
-@media(max-width:900px){
-   .cs-hero{padding:80px 24px 60px}
-  .cs-section{padding:60px 24px}
-  .two-col,.two-col-wide,.two-col-wide.right{grid-template-columns:1fr;gap:40px}
-  .impact-split{grid-template-columns:1fr}
-  .cs-quick-stats{flex-direction:column;width:100%}
-  .cs-stat{border-right:none;border-bottom:1px solid var(--border)}
-  .cs-stat:last-child{border-bottom:none}
-  .wireframe-image-grid{grid-template-columns:1fr 1fr}
-  .reflection-grid{grid-template-columns:1fr}
-  .next-inner{flex-direction:column;align-items:flex-start}
-  .wireframe-grid{grid-template-columns:1fr 1fr}
-  .decision-item{grid-template-columns:1fr;gap:0}
-  .decision-arrow{display:none}
-  .decision-before{border-right:none;border-bottom:1px solid var(--border)}
-  footer{flex-direction:column;gap:12px;text-align:center;padding:24px}
-  .cta-section{padding:60px 24px}
-  .next-project{padding:60px 24px}
-  .cs-hero-image{padding:40px 24px}
-  .process-section{padding:56px 24px}
-  .my-role-section{padding:56px 24px}
-}
-
-@media(max-width:600px){
-  .my-role-grid{grid-template-columns:1fr}
-  .pain-grid{grid-template-columns:1fr}
-  .metrics-grid{grid-template-columns:1fr 1fr}
-  .wireframe-grid{grid-template-columns:1fr 1fr}
-  .research-grid{grid-template-columns:1fr}
-}
-
-/* CTA: one-line heading, three-line description */
-#cta-title{white-space:nowrap}
-.cta-section p,.cta-section>p{max-width:620px;margin-left:auto;margin-right:auto;line-height:1.65}
-@media (max-width:520px){#cta-title{font-size:30px;letter-spacing:0}}
-
-
-/* ===== CTA / closing section ===== */
-.cta-section{padding:0;background:var(--bg);text-align:left;overflow:visible}
-.cta-section::before{content:none}
-.cta-inner{max-width:1200px;margin:0 auto;padding:96px 48px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:80px;align-items:start}
-.cta-eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:10.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gray2)}
-.cta-head h2{margin:18px 0 0;font-family:'Playfair Display',Georgia,serif;font-weight:400;font-style:normal;font-size:clamp(40px,5.4vw,72px);line-height:1.02;letter-spacing:-.02em;color:var(--white)}
-.cta-body{padding-top:6px}
-.cta-body p{margin:0;max-width:520px;font-size:16px;line-height:1.7;color:var(--gray)}
-.cta-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:30px}
-.cta-section .btn-primary{display:inline-flex;align-items:center;height:46px;padding:0 24px;border-radius:999px;background:var(--orange);color:#fff;font-size:13.5px;font-weight:500;letter-spacing:0;text-transform:none;text-decoration:none;min-height:46px;transition:background .2s}
-.cta-section .btn-primary:hover{background:var(--orange2)}
-.cta-link{font-size:13.5px;font-weight:500;color:var(--white);text-decoration:none;border-bottom:1px solid var(--border2);padding-bottom:3px;transition:color .2s,border-color .2s}
-.cta-link:hover{color:var(--orange);border-color:var(--orange)}
-.cta-link span{display:inline-block;transition:transform .2s}
-.cta-link:hover span{transform:translateX(3px)}
-@media(max-width:900px){.cta-inner{grid-template-columns:1fr;gap:36px;padding:72px 24px}.cta-body{padding-top:0}}
-
-
-/* mobile metrics: keep the two-up grid inside the viewport */
-@media(max-width:600px){
-  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .metric-item{min-width:0;padding:28px 12px}
-  .metric-num{font-size:40px;letter-spacing:1px}
-  .metric-label{font-size:9.5px;letter-spacing:1.2px}
-}
-
 </style>
-<style>
-/* TL;DR BAR */
-.tldr-bar-wrapper{max-width:1200px;margin:32px auto 40px;width:100%;padding:0 0}
-.tldr-bar{
- background:var(--bg3);border:1px solid var(--border2);
- padding:28px 32px;
- opacity:0;animation:fadeUp .6s var(--ease) forwards 650ms;
- border-radius:6px;
-}
-.tldr-intro{font-size:15px;color:#3f4239;line-height:1.8;max-width:65ch}
-.tldr-intro strong{color:var(--white);font-weight:500}
-.tldr-intro-wrap{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--border)}
-.tldr-grid{display:flex;gap:0}
-.tldr-item{padding:0 24px 0 0;margin-right:24px;border-right:1px solid var(--border)}
-.tldr-item:last-child{border-right:none;padding-right:0;margin-right:0}
-.tldr-label{
- font-family:'DM Sans',sans-serif;font-size:10px;letter-spacing:2.5px;
- text-transform:uppercase;color:var(--orange);display:block;margin-bottom:6px;
-}
-.tldr-val{font-size:13px;color:var(--white);line-height:1.55;display:block}
-@media(max-width:900px){
- .tldr-grid{flex-direction:column;gap:16px}
- .tldr-item{border-right:none;padding-right:0;margin-right:0;border-bottom:1px solid var(--border);padding-bottom:14px}
- .tldr-item:last-child{border-bottom:none;padding-bottom:0}
-}
-
-/* Hide nav, cursor, footer when embedded in portfolio */
-.embed-view nav[role="navigation"],
-.embed-view .nav-drawer,
-.embed-view footer { display: none !important }
-.embed-view main { padding-top: 0 !important }
-.embed-view .cs-hero { padding-top: 40px !important }
-.embed-view .cs-hero-image { border-top: none !important }
-.embed-view #progress { top: 0 !important }
-
-/* ── Cream/olive theme: hero stays an olive band (Contact/footer language),
-      so its foreground must be cream, not the flipped dark ink. ── */
-.cs-hero h1{color:#f4f2ea}
-.cs-hero h1 em{color:#dbe3ba}
-.cs-hero .cs-hero-tagline{color:rgba(246,244,234,.72)}
-.cs-hero .breadcrumb a,.cs-hero .breadcrumb span{color:rgba(246,244,234,.72)}
-.cs-hero .breadcrumb .sep{color:rgba(246,244,234,.35)}
-.cs-hero .breadcrumb a:hover{color:#fff}
-.cs-hero .cs-chip{color:rgba(246,244,234,.92);border-color:rgba(246,244,234,.3)}
-.cs-hero .cs-chip.active{background:rgba(219,227,186,.16);border-color:rgba(219,227,186,.6);color:#dbe3ba}
-.cs-hero .visit-hero-link{color:#eef1dc;border-color:rgba(219,227,186,.45);background:rgba(219,227,186,.08)}
-.cs-hero .visit-hero-link:hover{background:rgba(219,227,186,.18);border-color:#dbe3ba;color:#fff}
-.cs-hero .cs-quick-stats{border-color:rgba(246,244,234,.18)}
-.cs-hero .cs-stat{border-color:rgba(246,244,234,.16)}
-.cs-hero .cs-stat-label{color:rgba(246,244,234,.55)}
-.cs-hero .cs-stat-val{color:#f4f2ea}
-.cs-hero .cs-scroll-cue span{color:rgba(246,244,234,.6)}
-.cs-hero .cs-scroll-btn{border-color:rgba(246,244,234,.32);color:rgba(246,244,234,.75)}
-
-
-/* ── Theme font voice: italic Playfair display, like Home/About/Contact ── */
-.cs-hero h1,.cs-hero h1 em,.page-header h1,.more-cta h2,.nav-logo{font-style:italic}
-
-
-/* ── Light-theme legibility + spacing polish ── */
-.highlight-box{background:#efe9d8;border:1px solid rgba(74,92,20,.22);border-radius:14px}
-.highlight-box p{color:#3f4239}
-.pain-solution .sol-label{color:rgba(255,255,255,.75);letter-spacing:2px}
-.pain-solution p{color:rgba(255,255,255,.95)}
-.role-item-desc{line-height:1.75}
-.impact-col .impact-item{line-height:1.7}
-.cs-body{letter-spacing:.01em}
-
-
-/* ── Legibility & rhythm: weight, emphasis, band + kicker contrast ── */
-.cs-body{font-weight:400}
-.cs-body strong{font-weight:600;color:#2c2c2c}
-.cs-section.darker{background:#1e2605}
-.cs-section.darker .cs-h2{color:#f4f2ea}
-.cs-section.darker .cs-body{color:rgba(246,244,234,.82);font-weight:400}
-.cs-section.darker .cs-body strong{color:#f4f2ea}
-.cs-section.darker .section-kicker{color:#d5deb4}
-.cs-section.darker .section-num{color:rgba(246,244,234,.55)}
-.cs-section.darker .metric-item{box-shadow:0 1px 0 rgba(255,255,255,.06)}
-.metric-item{margin:8px}
-
-</style>
-
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
 <div id="progress" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-dot"></span>Opening Gmail...</div>
 
-<!-- NAV -->
-
 <main id="main">
 
 <!-- ============================================================
-     HERO
+     00 · INTRODUCTION
      ============================================================ -->
-<section class="cs-hero" aria-label="Project introduction">
-  <div class="cs-hero-bg" aria-hidden="true"></div>
-  <div class="cs-hero-grid" aria-hidden="true"></div>
-  <div class="cs-hero-glow" aria-hidden="true"></div>
+<header class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-grid" aria-hidden="true"></div>
 
-  <div class="cs-hero-content">
-  <div class="breadcrumb">
-   <div>
-    <a href="home" target="_top">Home</a><span class="sep">·</span>
-    <a href="work#raraspace" target="_top">Work</a><span class="sep">·</span>
-    <span>RaraSpace EMS</span>
-   </div>
+  <div class="wrap">
+    <nav class="crumbs fade" aria-label="Breadcrumb">
+      <a href="home" target="_top">Home</a><span class="sep">·</span>
+      <a href="work#raraspace" target="_top">Work</a><span class="sep">·</span>
+      <span>RaraSpace</span>
+    </nav>
+
+    <div class="hero-copy">
+      <p class="chips fade fade-1"><span>Internal tool</span><span class="dot">·</span><span>Built from scratch</span><span class="dot">·</span><span>In daily use</span></p>
+
+      <h1 class="hero-title fade fade-2">A 50-person studio ran on four tools. <em>Now it runs on one.</em></h1>
+
+      <div class="product fade fade-3">
+        <span class="product-name">RaraSpace</span>
+        <span class="product-desc">Internal operations platform · Rara Digital Lab</span>
+        <a href="https://space.raralabs.live/login" target="_blank" rel="noopener noreferrer" class="visit">Visit the live product
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7 17l9-9M9 8h7v7"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <p class="hero-lede fade fade-3">Ten modules and about sixty screens, built from scratch in nine months. I was the only designer, working with one product owner, four engineers, one QA and a co-designer.</p>
+
+    <dl class="facts fade fade-4" aria-label="Project facts">
+      <div><dt>Status</dt><dd>Shipped, in daily use</dd></div>
+      <div><dt>My role</dt><dd>Sole product designer</dd></div>
+      <div><dt>Users</dt><dd>50+ staff, 4 roles</dd></div>
+      <div><dt>Team</dt><dd>1 PO · 4 engineers · 1 QA · 1 co-designer</dd></div>
+      <div><dt>Platforms</dt><dd>Web app + PWA</dd></div>
+      <div><dt>Timeline</dt><dd>9 months, 2022&ndash;2024</dd></div>
+    </dl>
   </div>
-    <div class="cs-hero-meta" style="display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap;gap:8px">
-      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-        <span class="cs-chip">PROJECT</span>
-        <span class="cs-chip active">RARASPACE</span>
-        <span class="cs-chip">2022-2024</span>
+</header>
+
+<div class="showcase" aria-label="The shipped RaraSpace dashboard">
+  <div class="wrap">
+    <figure class="frame fade fade-4">
+      <div class="chrome">
+        <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="url">space.raralabs.live/dashboard</div>
+        <span class="live">Live product</span>
       </div>
-      <a href="https://space.raralabs.live/login" target="_blank" rel="noopener noreferrer" class="visit-hero-link">Visit Site <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 17l9-9M9 8h7v7"/></svg></a>
-    </div>
-
-    <h1>Employee<br/>Management<br/><em>System</em></h1>
-    <p class="cs-hero-tagline">An employee management platform built from scratch: 10+ business functions, one source of truth, and 50+ colleagues off spreadsheets and paper forms.</p>
-
-    <div class="cs-quick-stats" role="list" aria-label="Project overview">
-      <div class="cs-stat" role="listitem">
-        <span class="cs-stat-label">My Role</span>
-        <span class="cs-stat-val">UI/UX Designer</span>
-      </div>
-      <div class="cs-stat" role="listitem">
-        <span class="cs-stat-label">Company</span>
-        <span class="cs-stat-val">Rara Digital Lab Pvt. Ltd.</span>
-      </div>
-      <div class="cs-stat" role="listitem">
-        <span class="cs-stat-label">Platform</span>
-        <span class="cs-stat-val">Web App · PWA</span>
-      </div>
-      <div class="cs-stat" role="listitem">
-        <span class="cs-stat-label">Team Size</span>
-        <span class="cs-stat-val">8 members</span>
-      </div>
-      <div class="cs-stat" role="listitem">
-        <span class="cs-stat-label">Duration</span>
-        <span class="cs-stat-val">9 Months</span>
-      </div>
-    </div>
-
-        <!-- Hero illustration  Org chart hierarchy tree (EMS: people, teams, reporting lines) -->
-    <div class="cs-hero-art" aria-hidden="true">
-      <svg viewBox="0 0 340 330" fill="none" width="340" height="330">
-        <!-- Dashboard card frame (background) -->
-        <rect x="15" y="20" width="310" height="240" rx="8" stroke="rgba(120,130,140,.35)" stroke-width="1" fill="rgba(120,130,140,.08)"/>
-
-        <!-- Top bar: RaraSpace header -->
-        <rect x="15" y="20" width="310" height="36" rx="8" fill="rgba(120,130,140,.15)"/>
-        <rect x="15" y="44" width="310" height="12" fill="rgba(120,130,140,.15)"/>
-        <circle cx="40" cy="38" r="6" fill="rgba(120,130,140,.35)"/>
-        <rect x="52" y="36" width="50" height="4" rx=".5" fill="rgba(120,130,140,.25)"/>
-        <rect x="52" y="42" width="30" height="3" rx=".5" fill="rgba(120,130,140,.2)"/>
-
-        <!-- Sidebar -->
-        <rect x="15" y="56" width="60" height="204" fill="rgba(120,130,140,.05)"/>
-        <rect x="24" y="70" width="18" height="3" rx=".3" fill="rgba(120,130,140,.2)"/>
-        <rect x="24" y="80" width="14" height="2" rx=".3" fill="rgba(120,130,140,.15)"/>
-        <rect x="24" y="100" width="18" height="3" rx=".3" fill="rgba(120,130,140,.18)"/>
-        <rect x="24" y="110" width="16" height="2" rx=".3" fill="rgba(120,130,140,.12)"/>
-        <rect x="24" y="130" width="18" height="3" rx=".3" fill="rgba(120,130,140,.18)"/>
-        <rect x="24" y="140" width="12" height="2" rx=".3" fill="rgba(120,130,140,.12)"/>
-
-        <!-- Main content area -->
-        <!-- Welcome card -->
-        <rect x="88" y="64" width="224" height="44" rx="5" stroke="rgba(120,130,140,.25)" stroke-width=".6" fill="rgba(120,130,140,.08)"/>
-        <circle cx="104" cy="82" r="9" fill="rgba(120,130,140,.18)"/>
-        <circle cx="104" cy="82" r="4" fill="rgba(120,130,140,.35)"/>
-        <rect x="118" y="76" width="80" height="4" rx=".3" fill="rgba(120,130,140,.2)"/>
-        <rect x="118" y="82" width="50" height="3" rx=".3" fill="rgba(120,130,140,.15)"/>
-        <rect x="88" y="108" width="224" height="1" fill="rgba(120,130,140,.12)"/>
-
-        <!-- Task cards row -->
-        <rect x="88" y="118" width="70" height="56" rx="4" stroke="rgba(120,130,140,.2)" stroke-width=".6" fill="rgba(120,130,140,.06)"/>
-        <circle cx="110" cy="132" r="6" stroke="rgba(120,130,140,.3)" stroke-width=".5" fill="rgba(120,130,140,.1)"/>
-        <text x="110" y="134" font-family="'DM Sans',sans-serif" font-size="6" fill="rgba(120,130,140,.5)" text-anchor="middle" font-weight="600">T</text>
-        <rect x="98" y="144" width="50" height="4" rx=".3" fill="rgba(120,130,140,.18)"/>
-        <rect x="98" y="150" width="34" height="3" rx=".3" fill="rgba(120,130,140,.12)"/>
-        <rect x="98" y="156" width="40" height="4" rx="2" fill="rgba(120,130,140,.15)"/>
-        <!-- Animated progress bar -->
-        <rect x="98" y="157" width="0" height="2" rx="1" fill="rgba(120,130,140,.45)">
-          <animate attributeName="width" values="0;38;0" dur="3s" repeatCount="indefinite"/>
-        </rect>
-
-        <rect x="164" y="118" width="70" height="56" rx="4" stroke="rgba(120,130,140,.2)" stroke-width=".6" fill="rgba(120,130,140,.06)"/>
-        <circle cx="186" cy="132" r="6" stroke="rgba(120,130,140,.3)" stroke-width=".5" fill="rgba(120,130,140,.1)"/>
-        <text x="186" y="134" font-family="'DM Sans',sans-serif" font-size="6" fill="rgba(120,130,140,.5)" text-anchor="middle" font-weight="600">L</text>
-        <rect x="174" y="144" width="50" height="4" rx=".3" fill="rgba(120,130,140,.18)"/>
-        <rect x="174" y="150" width="34" height="3" rx=".3" fill="rgba(120,130,140,.12)"/>
-        <rect x="174" y="156" width="40" height="4" rx="2" fill="rgba(120,130,140,.15)"/>
-        <rect x="174" y="157" width="0" height="2" rx="1" fill="rgba(120,130,140,.45)">
-          <animate attributeName="width" values="0;52;0" dur="3.5s" repeatCount="indefinite"/>
-        </rect>
-
-        <rect x="240" y="118" width="72" height="56" rx="4" stroke="rgba(120,130,140,.2)" stroke-width=".6" fill="rgba(120,130,140,.06)"/>
-        <circle cx="262" cy="132" r="6" stroke="rgba(120,130,140,.3)" stroke-width=".5" fill="rgba(120,130,140,.1)"/>
-        <text x="262" y="134" font-family="'DM Sans',sans-serif" font-size="6" fill="rgba(120,130,140,.5)" text-anchor="middle" font-weight="600">P</text>
-        <rect x="250" y="144" width="52" height="4" rx=".3" fill="rgba(120,130,140,.18)"/>
-        <rect x="250" y="150" width="34" height="3" rx=".3" fill="rgba(120,130,140,.12)"/>
-        <rect x="250" y="156" width="40" height="4" rx="2" fill="rgba(120,130,140,.15)"/>
-        <rect x="250" y="157" width="0" height="2" rx="1" fill="rgba(120,130,140,.45)">
-          <animate attributeName="width" values="0;46;0" dur="4s" repeatCount="indefinite"/>
-        </rect>
-
-        <!-- Bottom: Employee list with status dots -->
-        <rect x="88" y="184" width="224" height="1" fill="rgba(120,130,140,.12)"/>
-        <rect x="88" y="192" width="224" height="56" rx="5" stroke="rgba(120,130,140,.18)" stroke-width=".5" fill="rgba(120,130,140,.05)"/>
-
-        <!-- Employee row 1 -->
-        <circle cx="106" cy="208" r="8" stroke="rgba(120,130,140,.25)" stroke-width=".5" fill="rgba(120,130,140,.1)"/>
-        <circle cx="100" cy="203" r="3" fill="rgba(34,197,94,.55)">
-          <animate attributeName="opacity" values="0.3;0.7;0.3" dur="2s" repeatCount="indefinite"/>
-        </circle>
-        <rect x="118" y="204" width="50" height="4" rx=".3" fill="rgba(120,130,140,.18)"/>
-        <rect x="118" y="210" width="30" height="3" rx=".3" fill="rgba(120,130,140,.12)"/>
-        <rect x="176" y="204" width="34" height="5" rx="1" fill="rgba(120,130,140,.2)"/>
-        <rect x="268" y="206" width="34" height="3" rx=".3" fill="rgba(120,130,140,.12)"/>
-
-        <!-- Employee row 2 -->
-        <circle cx="106" cy="228" r="8" stroke="rgba(120,130,140,.25)" stroke-width=".5" fill="rgba(120,130,140,.1)"/>
-        <circle cx="100" cy="223" r="3" fill="rgba(34,197,94,.55)">
-          <animate attributeName="opacity" values="0.4;0.7;0.4" dur="2.5s" repeatCount="indefinite"/>
-        </circle>
-        <rect x="118" y="224" width="50" height="4" rx=".3" fill="rgba(120,130,140,.18)"/>
-        <rect x="118" y="230" width="30" height="3" rx=".3" fill="rgba(120,130,140,.12)"/>
-        <rect x="176" y="224" width="28" height="5" rx="1" fill="rgba(120,130,140,.2)"/>
-        <rect x="268" y="226" width="34" height="3" rx=".3" fill="rgba(120,130,140,.12)"/>
-
-        <!-- Employee row 3 -->
-        <circle cx="106" cy="248" r="8" stroke="rgba(120,130,140,.25)" stroke-width=".5" fill="rgba(120,130,140,.1)"/>
-        <circle cx="100" cy="243" r="3" fill="rgba(239,68,68,.55)">
-          <animate attributeName="opacity" values="0.3;0.6;0.3" dur="4s" repeatCount="indefinite"/>
-        </circle>
-        <rect x="118" y="244" width="50" height="4" rx=".3" fill="rgba(120,130,140,.18)"/>
-        <rect x="118" y="250" width="30" height="3" rx=".3" fill="rgba(120,130,140,.12)"/>
-        <rect x="176" y="244" width="24" height="5" rx="1" fill="rgba(239,68,68,.2)"/>
-        <rect x="268" y="246" width="34" height="3" rx=".3" fill="rgba(120,130,140,.12)"/>
-
-        <!-- Footer badge: calendar date -->
-        <rect x="88" y="268" width="68" height="18" rx="3" stroke="rgba(120,130,140,.2)" stroke-width=".5" fill="rgba(120,130,140,.06)"/>
-        <rect x="94" y="272" width="22" height="4" rx=".5" fill="rgba(120,130,140,.18)"/>
-        <rect x="94" y="278" width="14" height="3" rx=".3" fill="rgba(120,130,140,.12)"/>
-
-        <rect x="168" y="268" width="68" height="18" rx="3" stroke="rgba(120,130,140,.2)" stroke-width=".5" fill="rgba(120,130,140,.06)"/>
-        <circle cx="178" cy="277" r="4" fill="rgba(120,130,140,.3)">
-          <animate attributeName="r" values="3;5;3" dur="2s" repeatCount="indefinite"/>
-        </circle>
-        <rect x="185" y="274" width="16" height="3" rx=".3" fill="rgba(120,130,140,.15)"/>
-        <rect x="185" y="279" width="20" height="3" rx=".3" fill="rgba(120,130,140,.15)"/>
-
-        <rect x="248" y="268" width="64" height="18" rx="3" stroke="rgba(120,130,140,.2)" stroke-width=".5" fill="rgba(120,130,140,.06)"/>
-        <rect x="254" y="274" width="40" height="4" rx=".5" fill="rgba(120,130,140,.18)"/>
-
-        <!-- Decorative dots -->
-        <circle cx="300" cy="30" r="2" fill="rgba(120,130,140,.2)"/>
-        <circle cx="320" cy="80" r="2.5" fill="rgba(120,130,140,.15)"/>
-        <circle cx="25" cy="280" r="2" fill="rgba(120,130,140,.15)"/>
-      </svg>
-    </div>
+      <a href="rara-hero.png" target="_blank" rel="noopener" title="Open full size">
+        <img src="rara-hero.png" alt="RaraSpace dashboard showing the current project, a to-do list, members on leave and the office versus work-from-home split" width="1500" height="784"/>
+      </a>
+      <figcaption><span>Fig. 01</span><p>The shipped dashboard: your project, your to-dos, who is on leave, and the office / WFH split.</p></figcaption>
+    </figure>
   </div>
+</div>
 
-  <div class="cs-scroll-cue" aria-hidden="true">
-    <span>scroll to explore</span>
-    <div class="cs-scroll-btn">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+<!-- ============================================================
+     01 · THE PROBLEM
+     ============================================================ -->
+<section class="sec sec--paper" id="problem" aria-labelledby="problem-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">01 · The problem</span>
+      <h2 class="h2" id="problem-title">The same fact, kept in four places</h2>
+      <p class="lede">Fifty people ran the studio on a spreadsheet, a paper form, a chat thread and a payroll sheet. One leave request touched three of them, and the same details were typed in twice. Approvals took one to three days and lived in someone's memory.</p>
+    </div>
+
+    <p class="body">The brief called it an employee management system. What people actually wanted was to stop being the go-between for four separate tools: employees wanted fewer fields, HR wanted more, and leaders just wanted the numbers.</p>
+
+    <div class="stats">
+      <div class="stat"><b>3</b><span>tools to close one leave request</span></div>
+      <div class="stat"><b>2&times;</b><span>the same data entered twice</span></div>
+      <div class="stat"><b>1&ndash;3d</b><span>approval time, tracked by memory</span></div>
+      <div class="stat"><b>0</b><span>shared views of who is available</span></div>
+    </div>
+
+    <div class="note">
+      <span class="meta">How I know</span>
+      <p>One real month, walked through with HR, plus a list of every tool in use. No diary study, no outside research.</p>
     </div>
   </div>
 </section>
 
-<!-- HERO DASHBOARD IMAGE -->
-<div class="cs-hero-image" aria-label="RaraSpace EMS dashboard preview">
-  <div class="screen-wrap">
-    <img src="rara-hero.png" alt="RaraSpace EMS Dashboard" style="width:100%;display:block;" />
+<!-- ============================================================
+     02 · RESEARCH
+     ============================================================ -->
+<section class="sec sec--beige" id="research" aria-labelledby="research-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">02 · Research</span>
+      <h2 class="h2" id="research-title">What I learned before drawing anything</h2>
+      <p class="lede">I asked 14 colleagues to rate eleven everyday tasks, sat with HR for a full month, and compared Jira, Asana and BambooHR. Leave requests, who is on leave and project status came out worst, so those shipped first.</p>
+    </div>
+
+    <figure class="quote">
+      <p>Nobody wanted a better spreadsheet. They wanted to stop being the glue between four tools. That is not more features. It is <em>one record with four views</em>.</p>
+    </figure>
+
+    <div class="note">
+      <span class="meta">How far I trust this</span>
+      <p>The survey was small and internal, and everyone knew me. Enough to decide what to build first, not enough to publish.</p>
+    </div>
   </div>
-</div>
+</section>
 
-<!-- TL;DR BAR -->
-<div class="tldr-bar-wrapper">
-<div class="tldr-bar">
- <div class="tldr-intro-wrap"><p class="tldr-intro">A 10-module internal platform, designed end-to-end and shipped into a live company.</p></div>
- <div class="tldr-grid">
-   <div class="tldr-item">
-    <span class="tldr-label">The problem</span>
-    <span class="tldr-val">The organization managed employees across spreadsheets, paper forms, and disconnected tools, no single source of truth for HR, payroll, or project tracking.</span>
-   </div>
-   <div class="tldr-item">
-    <span class="tldr-label">My contribution</span>
-    <span class="tldr-val">User research &amp; surveys, information architecture, wireframing, high-fidelity design, usability testing across 3 rounds, stakeholder alignment</span>
-   </div>
-   <div class="tldr-item">
-    <span class="tldr-label">The outcome</span>
-    <span class="tldr-val">100% ops efficiency improvement · 10+ business functions · 3 rounds of testing · Paper sketches to pixel-perfect UI</span>
-   </div>
- </div>
-</div>
-</div>
+<!-- ============================================================
+     03 · IDEATION
+     ============================================================ -->
+<section class="sec sec--paper" id="ideation" aria-labelledby="ideation-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">03 · Ideation</span>
+      <h2 class="h2" id="ideation-title">What I explored, and what I dropped</h2>
+      <p class="lede">Eight paper screens went to engineering before any polished design. One fix came straight from testing: the leave balance sits above the calendar, because people kept leaving the form to check it.</p>
+    </div>
 
-<!-- MY CONTRIBUTION -->
-<section class="my-role-section" id="my-contribution">
-  <div class="cs-inner" style="max-width:1200px;margin:0 auto">
-    <span class="section-num">1.0</span>
-    <span class="section-kicker">My Contribution</span>
-    <h2 class="cs-h2">What I<br/>personally owned</h2>
-    <p class="cs-body" style="max-width:60ch">I owned the design end-to-end. Here&rsquo;s the split between my work and the broader team&rsquo;s.</p>
-    <div class="my-role-grid">
-      <div class="my-role-col owned">
-        <h4 class="owned">I owned this</h4>
-        <div class="role-list"><div class="role-item"><span class="role-item-title">User research</span><span class="role-item-desc">Designed and distributed Google Surveys to colleagues. Ran the competition analysis across Jira, Asana, and BambooHR.</span></div>
-<div class="role-item"><span class="role-item-title">Information architecture</span><span class="role-item-desc">Structured the navigation hierarchy and module groupings across 10+ business functions.</span></div>
-<div class="role-item"><span class="role-item-title">Wireframing</span><span class="role-item-desc">All paper sketches for 8+ core screens before moving to Figma.</span></div>
-<div class="role-item"><span class="role-item-title">High-fidelity design</span><span class="role-item-desc">Every screen in Figma, including components, states, empty states, and notifications.</span></div>
-<div class="role-item"><span class="role-item-title">Usability testing</span><span class="role-item-desc">Facilitated all 3 rounds  paper prototype, Figma prototype, and live build.</span></div>
-<div class="role-item"><span class="role-item-title">Stakeholder alignment</span><span class="role-item-desc">Ran alignment sessions with the product owner to define scope and priorities.</span></div>
-</div>
-        <div class="tools-strip"><span class="tool-tag">Figma</span><span class="tool-tag">FigJam</span><span class="tool-tag">Paper sketches</span><span class="tool-tag">Google Surveys</span><span class="tool-tag">Google Meet</span></div>
+    <div class="sketches">
+      <figure class="fig">
+        <a href="rara-wireframe-5.png" target="_blank" rel="noopener" title="Open full size"><img src="rara-wireframe-5.png" alt="Paper sketch of an employee profile: work and contact information, with an about panel for gender and date of birth" loading="lazy"/></a>
+        <figcaption><b>Employee profile</b></figcaption>
+      </figure>
+      <figure class="fig">
+        <a href="rara-wireframe-7.png" target="_blank" rel="noopener" title="Open full size"><img src="rara-wireframe-7.png" alt="Paper sketch of the apply-for-leave form with the remaining leave balance shown top right" loading="lazy"/></a>
+        <figcaption><b>Apply for leave</b>Balance above the dates.</figcaption>
+      </figure>
+      <figure class="fig">
+        <a href="rara-wireframe-8.png" target="_blank" rel="noopener" title="Open full size"><img src="rara-wireframe-8.png" alt="Paper sketch of the leave response screen with granted and not granted states" loading="lazy"/></a>
+        <figcaption><b>Leave response</b>Granted and not granted.</figcaption>
+      </figure>
+    </div>
+
+    <div class="drops">
+      <div class="drop">
+        <h3>Buy and integrate</h3>
+        <p><strong>Dropped:</strong> too expensive per person, no Nepali payroll, and three tools still means three records.</p>
       </div>
-      <div class="my-role-col team">
-        <h4 class="team">The team handled this</h4>
-        <div class="role-list"><div class="role-item"><span class="role-item-title">Product management</span><span class="role-item-desc">PM defined business requirements and prioritized the feature roadmap.</span></div>
-<div class="role-item"><span class="role-item-title">Development</span><span class="role-item-desc">Engineering team implemented the designs and flagged technical constraints.</span></div>
-<div class="role-item"><span class="role-item-title">Content &amp; HR policy</span><span class="role-item-desc">HR team provided leave policies, payroll logic, and document templates.</span></div>
-<div class="role-item"><span class="role-item-title">Design feedback</span><span class="role-item-desc">A co-designer reviewed the high-fidelity screens with fresh eyes and a different perspective, catching edge cases I&rsquo;d overlooked and suggesting refinements that made the final UI cleaner and more intuitive.</span></div>
-</div>
+      <div class="drop">
+        <h3>One dashboard for everyone</h3>
+        <p><strong>Dropped:</strong> in testing, three of four people could not say where to start.</p>
+      </div>
+      <div class="drop">
+        <h3>A spreadsheet-shaped UI</h3>
+        <p><strong>Dropped:</strong> the job was answering a question, not editing rows.</p>
+      </div>
+      <div class="drop">
+        <h3>One app per department</h3>
+        <p><strong>Dropped:</strong> it would rebuild the same mess.</p>
+      </div>
+    </div>
+
+    <figure class="depgraph">
+      <span class="meta" style="color:var(--accent)">The bet</span>
+      <div class="dep-row">
+        <div class="dep-node dep-node--source">
+          <span class="meta">v1 · source</span>
+          <strong>Attendance and leave</strong>
+          <em>the data every other module reads</em>
+        </div>
+        <span class="dep-link" aria-hidden="true"></span>
+        <div class="dep-node">
+          <span class="meta">v2</span>
+          <strong>Payroll</strong>
+          <em>month-end inputs</em>
+        </div>
+        <span class="dep-link" aria-hidden="true"></span>
+        <div class="dep-node">
+          <span class="meta">v2</span>
+          <strong>Project costing</strong>
+          <em>hours turned into money</em>
+        </div>
+        <span class="dep-link" aria-hidden="true"></span>
+        <div class="dep-node dep-node--out">
+          <span class="meta">read-only</span>
+          <strong>Leadership views</strong>
+          <em>cost, utilisation, margin</em>
+        </div>
+      </div>
+      <figcaption>Data has to exist before you can show it. Every number leaders wanted came from attendance and leave, so those shipped first.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================================================
+     04 · DESIGN
+     ============================================================ -->
+<section class="sec sec--beige" id="design" aria-labelledby="design-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">04 · Design</span>
+      <h2 class="h2" id="design-title">Two decisions, and one working record</h2>
+      <p class="lede">The reasoning mattered more than the screens.</p>
+    </div>
+
+    <figure class="lead-fig fig">
+      <a href="rara-final-iteration.png" target="_blank" rel="noopener" title="Open full size"><img src="rara-final-iteration.png" alt="The shipped task record on desktop and mobile: work area with subtasks, log time and dependencies, and a persistent context rail" loading="lazy"/></a>
+      <figcaption><span class="meta" style="color:var(--accent);display:block;margin-bottom:4px">Shipped · task record</span>The record an engineer opens every day, and the same one that feeds project cost and payroll.</figcaption>
+    </figure>
+
+    <!-- Decision 01 -->
+    <article class="decision decision--wide">
+      <div class="decision-text">
+        <span class="eyebrow">Decision 01 · Home screen</span>
+        <h3 class="h3">How much should the home screen show?</h3>
+        <p class="body">The first sketch put everything on one screen. In testing, three of four people could not say where to start. So the home screen now shows one main block, chosen by role, then what needs attention today. Numbers come last, because they are context, not a task.</p>
+      </div>
+      <div class="decision-art">
+        <div class="pair">
+          <figure class="fig">
+            <a href="rara-wireframe-1.png" target="_blank" rel="noopener" title="Open full size"><img src="rara-wireframe-1.png" alt="Paper sketch of the first dashboard: project summary, employee list, daily reviews and upcoming schedule all on one screen" loading="lazy"/></a>
+            <figcaption><b>Before</b>Everything on one screen.</figcaption>
+          </figure>
+          <figure class="fig fig--pins">
+            <a href="rara-crop-home.png" target="_blank" rel="noopener" title="Open full size"><img src="rara-crop-home.png" alt="The shipped home screen, cropped to the working area: current project block, to-do list and the utilisation rail" loading="lazy"/></a>
+            <span class="pin" style="left:31%;top:50%">1</span>
+            <span class="pin" style="left:28%;top:81%">2</span>
+            <span class="pin" style="left:86%;top:59%">3</span>
+            <figcaption><b>After</b>One block per role, then today's work.</figcaption>
+          </figure>
+        </div>
+        <ol class="pin-legend">
+          <li><b>1</b><span><strong>One main block, by role.</strong></span></li>
+          <li><b>2</b><span><strong>What needs attention today.</strong></span></li>
+          <li><b>3</b><span><strong>Context, not action.</strong></span></li>
+        </ol>
+      </div>
+    </article>
+
+    <!-- Decision 02 -->
+    <article class="decision">
+      <div class="decision-text">
+        <span class="eyebrow">Decision 02 · Approvals</span>
+        <h3 class="h3">How do you approve thirty requests without mistakes?</h3>
+        <p class="body">Approving thirty requests at month end is not the same as approving one. So the count is part of the screen: select, see how many, confirm, and export with named columns. Testing caught two problems here, and both were fixed before launch.</p>
+      </div>
+      <div class="decision-art">
+        <div class="schematic">
+          <div class="sch">
+            <span class="sch-tag sch-tag--bad">Before · row by row</span>
+            <div class="sch-row"><span>Sita · casual leave · 2d</span><span class="sch-btn">Approve</span></div>
+            <div class="sch-row"><span>Bibek · sick leave · 1d</span><span class="sch-btn">Approve</span></div>
+            <div class="sch-row"><span>Nisha · WFH · 3d</span><span class="sch-btn">Approve</span></div>
+            <div class="sch-foot">No count. No confirmation. No record.</div>
+          </div>
+          <div class="sch">
+            <span class="sch-tag sch-tag--good">After · batch with a count</span>
+            <div class="sch-row"><span class="sch-box sch-box--on"></span><span class="sch-grow">Sita · casual leave · 2d</span></div>
+            <div class="sch-row"><span class="sch-box sch-box--on"></span><span class="sch-grow">Bibek · sick leave · 1d</span></div>
+            <div class="sch-row"><span class="sch-box sch-box--on"></span><span class="sch-grow">Nisha · WFH · 3d</span></div>
+            <div class="sch-bar"><strong>3 selected</strong><span class="sch-btn sch-btn--solid">Approve 3</span><span class="sch-btn">Export</span></div>
+            <div class="sch-foot sch-foot--good">Confirm: &ldquo;Approve 3 requests. 1 is already approved.&rdquo;</div>
+          </div>
+        </div>
+        <p class="schematic-note">A sketch of the interaction, not a screenshot.</p>
+      </div>
+    </article>
+
+    <!-- Shipped detail -->
+    <div class="trio">
+      <figure class="fig">
+        <a href="rara-detail-header.png" target="_blank" rel="noopener" title="Open full size"><img src="rara-detail-header.png" alt="Task header crop: breadcrumb Beta ERP, Sprint X, Beta_125; ticket MYRA_232 created by Alex Beck; task title; four acceptance criteria" loading="lazy"/></a>
+        <figcaption><b>Header</b>The breadcrumb says where you are.</figcaption>
+      </figure>
+      <figure class="fig">
+        <a href="rara-detail-work.png" target="_blank" rel="noopener" title="Open full size"><img src="rara-detail-work.png" alt="Work area crop: subtask rows with assignee, priority flag and status icon; log time table with description, created by, start time, end time, duration and date; dependencies section" loading="lazy"/></a>
+        <figcaption><b>Subtasks and time</b>Time is a table, not a stopwatch.</figcaption>
+      </figure>
+      <figure class="fig">
+        <a href="rara-detail-rail.png" target="_blank" rel="noopener" title="Open full size"><img src="rara-detail-rail.png" alt="Context rail crop: assignee Alex Beck, status Started, priority Urgent, due date, four tag chips, estimation 5h30m, total log time 2h, subtasks log time 3h20m" loading="lazy"/></a>
+        <figcaption><b>The three numbers</b>They have to match.</figcaption>
+      </figure>
+    </div>
+
+    <div class="note">
+      <p>Every screen shipped with empty, loading, error and permission states. Only the filled-in one was captured here.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     05 · OUTCOMES AND LEARNINGS
+     ============================================================ -->
+<section class="sec sec--forest" id="outcomes" aria-labelledby="outcomes-title">
+  <div class="wrap">
+    <div class="head">
+      <span class="eyebrow">05 · Outcomes</span>
+      <h2 class="h2" id="outcomes-title">What changed, and what I cannot claim</h2>
+      <p class="lede">There was no signup funnel to measure, so the evidence is about how the work actually ran.</p>
+    </div>
+
+    <div class="block" style="margin-top:0;padding-top:0;border-top:none">
+      <div class="block-head">
+        <span class="block-n">05.1</span>
+        <h3>Three rounds of testing</h3>
+      </div>
+      <div class="rounds">
+        <div class="round">
+          <span class="round-n">01</span>
+          <span class="round-tag">Paper · 4 colleagues</span>
+          <p>Three of four picked the wrong payroll icon. Nav labels and breadcrumbs came after that.</p>
+        </div>
+        <div class="round">
+          <span class="round-n">02</span>
+          <span class="round-tag">Prototype · 6 people</span>
+          <p>Payroll users did not trust the totals and recalculated by hand. Totals moved up, with the maths shown.</p>
+        </div>
+        <div class="round">
+          <span class="round-n">03</span>
+          <span class="round-tag">Live build · team and HR</span>
+          <p>Bulk approve did not confirm the count, and the export columns did not match finance. Both fixed before launch.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span class="block-n">05.2</span>
+        <h3>Four numbers and what they measure</h3>
+      </div>
+      <div class="metrics">
+        <div class="metric">
+          <span class="meta">Scope</span>
+          <b>10<span>/10</span></b>
+          <p>Modules from the brief, designed and shipped.</p>
+          <small><strong>Counted</strong> against the kickoff list. Scope, not usage.</small>
+        </div>
+        <div class="metric">
+          <span class="meta">Adoption</span>
+          <b>50<span>+</span></b>
+          <p>People with accounts, across four roles.</p>
+          <small><strong>Accounts</strong> at rollout, plus logins. No per-task analytics.</small>
+        </div>
+        <div class="metric">
+          <span class="meta">Evidence</span>
+          <b>10</b>
+          <p>People in two test rounds.</p>
+          <small><strong>4</strong> on paper, <strong>6</strong> on the prototype.</small>
+        </div>
+        <div class="metric">
+          <span class="meta">Delivery</span>
+          <b>9<span>mo</span></b>
+          <p>Kickoff to company-wide rollout.</p>
+          <small><strong>From</strong> the project timeline, including build and handoff.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span class="block-n">05.3</span>
+        <h3>After launch</h3>
+      </div>
+      <div class="launches">
+        <div class="launch">
+          <span class="meta">Month 1</span>
+          <p><strong>Paper disappeared.</strong> HR stopped using the printed form without being asked. The first payroll run then showed half-day leave rounding up, a display bug, fixed by showing the maths.</p>
+        </div>
+        <div class="launch">
+          <span class="meta">Month 3</span>
+          <p><strong>One module quietly failed.</strong> Room booking was barely used. Teams kept coordinating in chat.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span class="block-n">05.4</span>
+        <h3>What I cannot claim</h3>
+      </div>
+      <div class="claims">
+        <ul>
+          <li>No control group and no A/B test, so there is no way to prove how much time it saved. HR's estimate is the only number.</li>
+          <li>Adoption is measured by logins and module use, not by task time.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span class="block-n">05.5</span>
+        <h3>What I learned</h3>
+      </div>
+      <div class="learn">
+        <div class="learn-item">
+          <span class="learn-n">01</span>
+          <h4>Cutting features means ranking attention, not removing things.</h4>
+        </div>
+        <div class="learn-item">
+          <span class="learn-n">02</span>
+          <h4>I design the order things ship in, not a pile of screens.</h4>
+        </div>
+        <div class="learn-item">
+          <span class="learn-n">03</span>
+          <h4>In tools that handle money and people, trust is the interface.</h4>
+        </div>
+      </div>
+      <div class="note">
+        <span class="meta">What I would change</span>
+        <p>Test with people who do not know me, and treat mobile as a real product instead of a reduced web app.</p>
       </div>
     </div>
   </div>
 </section>
 
 <!-- ============================================================
-     01, OVERVIEW & PROBLEM
+     NEXT / CTA
      ============================================================ -->
-<section class="cs-section" id="overview">
-  <div class="cs-inner">
-    <div class="two-col">
-      <div>
-        <span class="section-num">2.0</span>
-        <span class="section-kicker">Project Overview</span>
-        <h2 class="cs-h2">One platform.<br/>All operations.</h2>
-        <p class="cs-body">RaraSpace is a comprehensive Employee Management System built to streamline and unify all of Rara Digital Lab's internal business operations  from employee and task management to payroll, leave tracking, project costing, and inventory.</p>
-        <p class="cs-body" style="margin-top:16px">The existing systems were fragmented, causing communication gaps, inefficiencies in tracking progress, and difficulty managing resources across a dedicated project team of 8 members including designers, developers, and managers. The product needed a single source of truth.</p>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:24px">
-          <span style="font-size:11px;color:var(--gray2);border:1px solid var(--border);padding:4px 12px;border-radius:2px">Web Application</span>
-          <span style="font-size:11px;color:var(--gray2);border:1px solid var(--border);padding:4px 12px;border-radius:2px">PWA</span>
-          <span style="font-size:11px;color:var(--gray2);border:1px solid var(--border);padding:4px 12px;border-radius:2px">Enterprise</span>
-          <span style="font-size:11px;color:var(--gray2);border:1px solid var(--border);padding:4px 12px;border-radius:2px">Internal Tool</span>
-        </div>
-      </div>
-      <div>
-        <span class="section-num">&nbsp;</span>
-        <span class="section-kicker">The Problem</span>
-        <h2 class="cs-h2">Fragmented.<br/>Inefficient.<br/>Frustrating.</h2>
-        <p class="cs-body">The company faced challenges managing employee activity, task tracking, document handling, and project management  all across disparate, disconnected tools. Teams lost time, made errors, and had no unified view of what was happening across the organisation.</p>
-        <div class="highlight-box">
-          <p><strong>The real constraint:</strong> 10+ modules, 9 months, one live company. The work was less about designing screens and more about sequencing what to build first, and creating a component system that let every later module ship without breaking consistency.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- My Contribution (0.5) moved to before Overview -->
-
-<!-- Process (0.8) moved to before Overview -->
-
-<!-- ============================================================
-     05, KEY DESIGN DECISIONS
-     ============================================================ -->
-<section class="cs-section" id="decisions">
-  <div class="cs-inner">
-    <span class="section-num">3.0</span>
-    <span class="section-kicker">Key Design Decisions</span>
-    <h2 class="cs-h2">The decisions<br/>that mattered</h2>
-    <p class="cs-body">Four decisions shaped the product. Each one came from a specific failure we saw in testing and changed how the product was used.</p>
-
-    <div class="decision-list" role="list">
-      <div class="decision-item" role="listitem">
-        <div class="decision-before">
-          <span class="dec-label">Before</span>
-          <h4>Icon-only navigation</h4>
-          <p>Sidebar used ambiguous icons with no labels, causing users to memorise locations rather than recognise them intuitively.</p>
-        </div>
-        <div class="decision-arrow" aria-hidden="true">→</div>
-        <div class="decision-after">
-          <span class="dec-label after">After</span>
-          <h4>Labelled icon navigation + active state</h4>
-          <p>Added clear text labels to every nav item. Active page highlighted with orange accent. Reduced navigation errors immediately in testing.</p>
-        </div>
-      </div>
-      <div class="decision-item" role="listitem">
-        <div class="decision-before">
-          <span class="dec-label">Before</span>
-          <h4>Blank empty states</h4>
-          <p>When users landed on a section with no data, they saw a blank white area with no instructions, leaving them stranded.</p>
-        </div>
-        <div class="decision-arrow" aria-hidden="true">→</div>
-        <div class="decision-after">
-          <span class="dec-label after">After</span>
-          <h4>Guided empty states with CTAs</h4>
-          <p>Each empty state now includes an illustration, a friendly message, and a clear action button, turning confusion into momentum.</p>
-        </div>
-      </div>
-      <div class="decision-item" role="listitem">
-        <div class="decision-before">
-          <span class="dec-label">Before</span>
-          <h4>No breadcrumb trail</h4>
-          <p>Users inside nested pages (e.g., Project → Sprint → Task) had no clear sense of where they were or how to navigate back.</p>
-        </div>
-        <div class="decision-arrow" aria-hidden="true">→</div>
-        <div class="decision-after">
-          <span class="dec-label after">After</span>
-          <h4>Persistent breadcrumb navigation</h4>
-          <p>Every nested view now shows a full breadcrumb trail (e.g. Beta ERP → Sprint X → Beta_125), giving users constant orientation.</p>
-        </div>
-      </div>
-      <div class="decision-item" role="listitem">
-        <div class="decision-before">
-          <span class="dec-label">Before</span>
-          <h4>Single notification channel</h4>
-          <p>All notifications fired the same way regardless of urgency, causing alert fatigue and missed critical updates.</p>
-        </div>
-        <div class="decision-arrow" aria-hidden="true">→</div>
-        <div class="decision-after">
-          <span class="dec-label after">After</span>
-          <h4>Tiered notification system</h4>
-          <p>Notifications segmented into in-app alerts, email digests, and push notifications, each with configurable user preferences and priority levels.</p>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     06, FINAL DESIGN
-     ============================================================ -->
-<section class="cs-section dark" id="final">
-  <div class="cs-inner">
-    <span class="section-num">4.0</span>
-    <span class="section-kicker">Validating · Final Design</span>
-    <h2 class="cs-h2">The final<br/>iteration</h2>
-    <p class="cs-body">Multiple rounds of usability testing with colleagues refined the design. Continuous iterative testing ensured the final product resonated with real end-users before handoff.</p>
-
-    <div class="final-design-single">
-      <img src="rara-final-iteration.png" alt="RaraSpace EMS Final Design" class="final-design-img" />
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     08, OUTCOMES
-     ============================================================ -->
-<section class="cs-section darker" id="outcomes">
-  <div class="cs-inner">
-    <span class="section-num">5.0</span>
-    <span class="section-kicker">Outcomes &amp; Impact</span>
-    <h2 class="cs-h2">The results</h2>
-    <p class="cs-body">The platform replaced the spreadsheets, paper forms, and disconnected tools the team relied on, consolidating 10+ business functions into a single source of truth.</p>
-
-    <div class="metrics-grid" role="list">
-      <div class="metric-item" role="listitem">
-        <span class="metric-num">50<span>+</span></span>
-        <span class="metric-label">Colleagues onboarded</span>
-      </div>
-      <div class="metric-item" role="listitem">
-        <span class="metric-num">10<span>+</span></span>
-        <span class="metric-label">Business functions unified</span>
-      </div>
-      <div class="metric-item" role="listitem">
-        <span class="metric-num">9<span>mo</span></span>
-        <span class="metric-label">Design &amp; rollout timeline</span>
-      </div>
-      <div class="metric-item" role="listitem">
-        <span class="metric-num">3<span>×</span></span>
-        <span class="metric-label">Rounds of usability testing</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ============================================================
-     09, REFLECTION
-     ============================================================ -->
-<section class="cs-section dark" id="reflection">
-  <div class="cs-inner">
-    <span class="section-num">6.0</span>
-    <span class="section-kicker">Reflection</span>
-    <h2 class="cs-h2">What I learned</h2>
-
-    <div class="reflection-grid" role="list">
-<div class="reflection-card" role="listitem">
-        <h4>Cross-functional collaboration</h4>
-        <p>The handoff process included working with stakeholders, development teams, and key participants. I expanded my experience collaborating with cross-functional members and learned which design decisions are technically feasible and which require early engineering alignment.</p>
-      </div>
-<div class="reflection-card" role="listitem">
-        <h4>Designing for cognitive load</h4>
-        <p>With 10+ modules in a single platform, the biggest challenge wasn't adding features , it was knowing what to hide. Progressive disclosure and clear information hierarchy became the most critical design tools throughout the project.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- NEXT PROJECT -->
-<div class="next-project">
-  <div class="next-inner">
-    <div>
-      <span class="next-label">Next Case Study</span>
+<div class="next">
+  <div class="wrap">
+    <div class="next-copy">
+      <span class="meta">Next case study</span>
       <h2 class="next-title">Loksewa Pro<br/>Exam App</h2>
-      <p style="font-size:14px;color:var(--gray);margin-top:10px;font-weight:300">EdTech · Mobile · 10,000+ Downloads · 4.4★</p>
+      <p class="next-sub">EdTech · Mobile · 10,000+ downloads · 4.4★</p>
     </div>
-    <a href="loksewa.html?embed=1" class="next-cta">
-      View Case Study
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-    </a>
+    <div class="next-cta">
+      <a href="loksewa.html?embed=1" class="link-btn">View case study
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
   </div>
 </div>
 
-<!-- CTA -->
-<section class="cta-section" aria-labelledby="cta-title">
-  <div class="cta-inner">
+<section class="cta" aria-labelledby="cta-title">
+  <div class="wrap">
     <div class="cta-head">
-      <span class="cta-eyebrow">Next step</span>
+      <span class="meta">Next step</span>
       <h2 id="cta-title">Want the full story?</h2>
     </div>
     <div class="cta-body">
-      <p>The outcome is only half of it. The trade-offs, the rejected directions, and the decisions behind this project are where the real work lives. I&rsquo;m happy to walk you through them.</p>
+      <p>The detail behind these decisions is easier to talk through than to read. Happy to walk you through it.</p>
       <div class="cta-actions">
         <a href="mailto:dikshyabc01@gmail.com" class="btn-primary" onclick="showToast(event)">Let&rsquo;s connect</a>
-        <a href="work" target="_top" class="cta-link">View all work <span aria-hidden="true">→</span></a>
+        <a href="work" target="_top" class="cta-link">View all work <span aria-hidden="true">&rarr;</span></a>
       </div>
     </div>
   </div>
@@ -1125,33 +1090,34 @@ footer p{font-size:12px;color:var(--gray2)}
 </main>
 
 <footer role="contentinfo">
-  <a class="footer-logo" href="home" target="_top">Dikshya BC</a>
-  <p>© 2026 · UI/UX Designer</p>
-  <a href="work" target="_top" style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gray);text-decoration:none;transition:color .2s" onmouseover="this.style.color='var(--orange)'" onmouseout="this.style.color='var(--gray)'">← All Work</a>
+  <div class="footer-inner">
+    <a class="footer-logo" href="home" target="_top">Dikshya BC</a>
+    <p>© 2026 · UI/UX Designer</p>
+    <a class="footer-link" href="work" target="_top">← All work</a>
+  </div>
 </footer>
 
 <script>
-// SCROLL PROGRESS BAR
-window.addEventListener('scroll',()=>{
-  const pct=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
-  document.getElementById('progress').style.width=pct+'%';
-},{passive:true});
+// reading progress
+window.addEventListener('scroll', () => {
+  const max = document.body.scrollHeight - window.innerHeight;
+  document.getElementById('progress').style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + '%';
+}, { passive: true });
 
-// SCROLL REVEAL
-const obs=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('revealed')}})
-},{threshold:.07});
-document.querySelectorAll('.tldr-bar,.pflow-step,.process-step,.pain-item,.research-card,.wf-card,.decision-item,.showcase-card,.metric-item,.reflection-card,.my-role-col,.impact-item').forEach(el=>obs.observe(el));
+// toast (copies email address)
+function showToast(e) {
+  e.preventDefault();
+  navigator.clipboard.writeText('dikshyabc01@gmail.com').catch(() => {});
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
 
-// TOAST
-function showToast(e){e.preventDefault();navigator.clipboard.writeText('dikshyabc01@gmail.com').catch(()=>{});const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
-</script>
-<script>
-(function(){
-  if(window.location.search.indexOf('embed=1')!==-1){
+// embedded inside the portfolio: drop the shell chrome
+(function () {
+  if (window.location.search.indexOf('embed=1') !== -1) {
     document.documentElement.classList.add('embed-view');
   }
-  try { lucide.createIcons(); } catch(e) {}
 })();
 </script>
 </body>

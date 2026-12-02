@@ -48,6 +48,12 @@ const projects = [
     path: '/case/heliski',
   },
   {
+    id: 'ai-workflow',
+    title: 'Designing and Building with AI',
+    card: 'ai-card.png',
+    path: '/case/ai-workflow',
+  },
+  {
     id: 'passion',
     title: 'Passion Projects',
     card: 'passion-card.png',
@@ -74,11 +80,12 @@ export default function WorkPage() {
         <div className="work-head-row">
           <p className="work-intro">
             Eight products across enterprise, fintech, healthcare, aviation,
-            travel, and edtech. Each case study focuses on the decisions that
+            travel and edtech, plus the AI-assisted workflow I use to design
+            and build them. Each case study focuses on the decisions that
             changed the outcome, not the process theatre around them.
           </p>
           <dl className="work-stats">
-            <div><dt>Projects</dt><dd>08</dd></div>
+            <div><dt>Projects</dt><dd>09</dd></div>
             <div><dt>Industries</dt><dd>06</dd></div>
             <div><dt>Experience</dt><dd>5+ yrs</dd></div>
           </dl>
@@ -92,6 +99,7 @@ export default function WorkPage() {
               to={p.path}
               className="project-card reveal"
               key={p.id}
+              id={p.id}
               style={{ transitionDelay: `${Math.min(i, 5) * 70}ms` }}
             >
               <div className="project-media">

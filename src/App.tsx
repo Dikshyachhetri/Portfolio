@@ -1,4 +1,3 @@
-import React from 'react'
 import { useEffect } from 'react'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
@@ -47,6 +46,7 @@ export default function App() {
         <Route path="/case/xuno" element={<CaseStudy htmlFile="xuno.html" />} />
         <Route path="/case/passion" element={<CaseStudy htmlFile="passion-projects.html" />} />
         <Route path="/case/heliski" element={<CaseStudy htmlFile="heliski.html" />} />
+        <Route path="/case/ai-workflow" element={<CaseStudy htmlFile="ai-workflow.html" />} />
       </Routes>
       <Footer />
       <Toast />

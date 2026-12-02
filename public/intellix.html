@@ -621,6 +621,24 @@ footer p{font-size:12.5px;color:var(--ink-4)}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
 .toast-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0}
 
+/* ---- interactive: section rail ---- */
+.rail{position:fixed;left:clamp(10px,1.4vw,26px);top:50%;transform:translateY(-50%);z-index:80;display:none;flex-direction:column;gap:1px}
+@media(min-width:1280px){.rail{display:flex}}
+.rail a{display:flex;align-items:center;gap:10px;padding:5px 0;text-decoration:none;color:var(--ink-4);font-size:10px;letter-spacing:.16em;text-transform:uppercase;line-height:1}
+.rail .rail-dot{flex-shrink:0;width:7px;height:7px;border-radius:50%;border:1px solid var(--line-2);transition:background .25s,box-shadow .25s,border-color .25s}
+.rail a:hover .rail-dot{border-color:var(--accent)}
+.rail a[aria-current="true"] .rail-dot{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px rgba(77,100,10,.14)}
+.rail .rail-label{opacity:0;transform:translateX(-6px);transition:opacity .22s,transform .22s;white-space:nowrap}
+.rail a:hover .rail-label,.rail a:focus-visible .rail-label,.rail a[aria-current="true"] .rail-label{opacity:1;transform:none}
+.rail a[aria-current="true"]{color:var(--ink)}
+.rail a{transition:color .25s}
+/* over a dark section the rail flips to light so it stays visible */
+.rail--on-dark a{color:rgba(246,244,234,.86)}
+.rail--on-dark .rail-dot{border-color:transparent;background:rgba(246,244,234,.78)}
+.rail--on-dark a:hover .rail-dot{background:#f4f2ea}
+.rail--on-dark a[aria-current="true"]{color:#f4f2ea}
+.rail--on-dark a[aria-current="true"] .rail-dot{background:#dbe3ba;border-color:#dbe3ba;box-shadow:0 0 0 4px rgba(219,227,186,.2)}
+
 /* ---- embedded in the portfolio shell ---- */
 .embed-view #progress{top:0}
 .embed-view .hero{padding-top:clamp(28px,3.4vw,44px)}
@@ -693,6 +711,16 @@ footer p{font-size:12.5px;color:var(--ink-4)}
 
 <main id="main">
 
+<nav class="rail" aria-label="Sections of this case study">
+  <a href="#scope"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Scope</span></a>
+  <a href="#problem"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">The problem</span></a>
+  <a href="#research"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Research</span></a>
+  <a href="#ideation"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Ideation</span></a>
+  <a href="#design"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Design</span></a>
+  <a href="#outcomes"><span class="rail-dot" aria-hidden="true"></span><span class="rail-label">Outcomes</span></a>
+</nav>
+
+
 <!-- ============================================================
      00 · INTRODUCTION
      ============================================================ -->
@@ -746,7 +774,7 @@ footer p{font-size:12.5px;color:var(--ink-4)}
       <a href="intellix-hero.png" target="_blank" rel="noopener" title="Open full size">
         <img src="intellix-hero.png" alt="The patient record: patient profile, today's task list with completed, incomplete, ready and missed statuses, and patient vitals" width="1500" height="784"/>
       </a>
-      <figcaption><span>Fig. 01</span><p>Who the patient is, today&rsquo;s tasks and their status, and the vitals &mdash; one page.</p></figcaption>
+      <figcaption><span>Fig. 01</span><p>Who the patient is, today&rsquo;s tasks and their status, and the vitals, all on one page.</p></figcaption>
     </figure>
   </div>
 </div>
@@ -1310,6 +1338,83 @@ function showToast(e) {
   t.classList.add('show');
   setTimeout(() => t.classList.remove('show'), 3000);
 }
+
+// ---------- section rail ----------
+(function () {
+  const rail = document.querySelector('.rail');
+  if (!rail) return;
+  const links = Array.prototype.slice.call(rail.querySelectorAll('a'));
+  const sections = links
+    .map((a) => document.querySelector(a.getAttribute('href')))
+    .filter(Boolean);
+  if (!sections.length) return;
+
+  const darkZones = Array.prototype.slice.call(document.querySelectorAll('.hero, .sec--forest'));
+  const lightOverlays = Array.prototype.slice.call(document.querySelectorAll('.showcase'));
+
+  let current = null;
+  function mark(active) {
+    if (!active || active === current) return;
+    current = active;
+    links.forEach((a) => {
+      if (a.getAttribute('href') === '#' + active.id) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+
+  function updateRailTone() {
+    const mid = window.innerHeight / 2;
+    let dark = false;
+    darkZones.forEach((z) => {
+      const r = z.getBoundingClientRect();
+      if (r.top <= mid && r.bottom >= mid) dark = true;
+    });
+    // the showcase band paints light over the tail of the hero
+    lightOverlays.forEach((z) => {
+      const r = z.getBoundingClientRect();
+      if (r.top <= mid && r.bottom >= mid) dark = false;
+    });
+    rail.classList.toggle('rail--on-dark', dark);
+  }
+
+  function update() {
+    const line = window.innerHeight * 0.38;
+    let active = sections[0];
+    sections.forEach((s) => { if (s.getBoundingClientRect().top <= line) active = s; });
+    // near the end of the page a section may never reach the line
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+      active = sections[sections.length - 1];
+    }
+    mark(active);
+    updateRailTone();
+  }
+
+  links.forEach((a) => {
+    a.addEventListener('click', () => {
+      const target = document.querySelector(a.getAttribute('href'));
+      if (!target) return;
+      mark(target);
+      // images above the target can finish loading mid-scroll and change the
+      // page height, leaving the anchor short. Correct once the scroll settles.
+      const correct = () => {
+        if (Math.abs(target.getBoundingClientRect().top) > 8) {
+          target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        }
+      };
+      if ('onscrollend' in window) window.addEventListener('scrollend', correct, { once: true });
+      else setTimeout(correct, 1400);
+    });
+  });
+
+  update();
+  let queued = false;
+  window.addEventListener('scroll', () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; update(); });
+  }, { passive: true });
+  window.addEventListener('resize', update, { passive: true });
+})();
 
 // embedded inside the portfolio: drop the shell chrome
 (function () {

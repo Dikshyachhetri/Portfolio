@@ -1,4 +1,3 @@
-import React from 'react'
 import { showToast } from '../components/Toast'
 import { EMAIL, GMAIL_COMPOSE_URL, LINKEDIN_URL, WHATSAPP_URL } from '../lib/links'
 import './ContactPage.css'

@@ -47,6 +47,7 @@ export default function App() {
         <Route path="/case/xuno" element={<CaseStudy htmlFile="xuno.html" />} />
         <Route path="/case/passion" element={<CaseStudy htmlFile="passion-projects.html" />} />
         <Route path="/case/heliski" element={<CaseStudy htmlFile="heliski.html" />} />
+        <Route path="/case/ai-workflow" element={<CaseStudy htmlFile="ai-workflow.html" />} />
       </Routes>
       <Footer />
       <Toast />

@@ -224,7 +224,7 @@ export default function HomePage() {
   const [tiles, setTiles] = useState<Tile[]>([])
   const [heroVisible, setHeroVisible] = useState(true)
 
-  const layoutRef = useRef<Layout>({ zones: [] })
+  const layoutRef = useRef<Layout>({ zones: [], exclusions: [], width: 0, height: 0 })
   const tilesRef = useRef<Tile[]>([])
   const nextId = useRef(0)
   const recentZones = useRef<number[]>([])

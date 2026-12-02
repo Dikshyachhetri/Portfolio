@@ -1,5 +1,3 @@
-import React from 'react'
-
 const BASE = import.meta.env.BASE_URL || '/'
 
 export default function CaseStudy({ htmlFile }: { htmlFile: string }) {

@@ -1,65 +1,10 @@
-import React, { useEffect } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import { projects } from '../lib/projects'
 import './WorkPage.css'
 
 const BASE = import.meta.env.BASE_URL || '/'
 
-const projects = [
-  {
-    id: 'raraspace',
-    title: 'RaraSpace EMS',
-    card: 'rara-card.png',
-    path: '/case/raraspace',
-  },
-  {
-    id: 'intellix',
-    title: 'Intellix Diagnostics',
-    card: 'intellix-card.png',
-    path: '/case/intellix',
-  },
-  {
-    id: 'loksewa',
-    title: 'Loksewa Pro',
-    card: 'loksewa-card.png',
-    path: '/case/loksewa',
-  },
-  {
-    id: 'myra',
-    title: 'Myra Cooperative ERP',
-    card: 'myra-card.png',
-    path: '/case/myra',
-  },
-  {
-    id: 'nac',
-    title: 'NAC Ground Support',
-    card: 'nac-card.png',
-    path: '/case/nac',
-  },
-  {
-    id: 'xuno',
-    title: 'XUNO Payments',
-    card: 'xuno-card.png',
-    path: '/case/xuno',
-  },
-  {
-    id: 'heliski',
-    title: 'Heliski International',
-    card: 'heliski-card.png',
-    path: '/case/heliski',
-  },
-  {
-    id: 'ai-workflow',
-    title: 'Designing and Building with AI',
-    card: 'ai-card.png',
-    path: '/case/ai-workflow',
-  },
-  {
-    id: 'passion',
-    title: 'Passion Projects',
-    card: 'passion-card.png',
-    path: '/case/passion',
-  },
-]
 
 export default function WorkPage() {
   useEffect(() => {
@@ -85,7 +30,7 @@ export default function WorkPage() {
             changed the outcome, not the process theatre around them.
           </p>
           <dl className="work-stats">
-            <div><dt>Projects</dt><dd>09</dd></div>
+            <div><dt>Projects</dt><dd>{String(projects.length).padStart(2, '0')}</dd></div>
             <div><dt>Industries</dt><dd>06</dd></div>
             <div><dt>Experience</dt><dd>5+ yrs</dd></div>
           </dl>

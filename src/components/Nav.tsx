@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { EMAIL, GMAIL_COMPOSE_URL, WHATSAPP_URL } from '../lib/links'
+import { EMAIL, GMAIL_COMPOSE_URL } from '../lib/links'
 
 const links = [
   { to: '/work', label: 'Work' },
@@ -14,6 +14,15 @@ export default function Nav() {
   const closeDrawer = () => setDrawerOpen(false)
   useEffect(() => { setDrawerOpen(false) }, [location.pathname])
 
+  useEffect(() => {
+    if (!drawerOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setDrawerOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [drawerOpen])
+
   const isActive = (path: string) =>
     location.pathname === path ||
     (path === '/work' && location.pathname.startsWith('/case/'))
@@ -25,7 +34,6 @@ export default function Nav() {
           <Link className="nav-logo" to="/home" aria-label="Dikshya BC home">
             <span className="nav-mark" aria-hidden="true" />
             <span className="nav-name">Dikshya BC</span>
-            <span className="nav-role">UI/UX Designer</span>
           </Link>
 
           <ul className="nav-links" role="list">
@@ -37,15 +45,6 @@ export default function Nav() {
           </ul>
 
           <div className="nav-actions">
-            {/* Primary CTA goes straight to a WhatsApp chat. */}
-            <a
-              className="nav-cta"
-              href={WHATSAPP_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Let&rsquo;s talk
-            </a>
             <button
               className="nav-hamburger"
               id="hamburger"

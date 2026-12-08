@@ -49,6 +49,9 @@ export default function AboutPage() {
       <header className="about-hero">
         <figure className="about-portrait reveal">
           <div className="about-portrait-frame">
+            <span className="about-portrait-studs" aria-hidden="true">
+              <i /><i /><i /><i />
+            </span>
             <img
               src={BASE + 'profile-photo.jpg'}
               alt="Dikshya BC, UI/UX designer"
@@ -58,6 +61,7 @@ export default function AboutPage() {
               decoding="async"
               draggable="false"
             />
+            <span className="about-portrait-hi" aria-hidden="true">hi!</span>
           </div>
           <figcaption>Dikshya BC</figcaption>
         </figure>

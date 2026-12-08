@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { projects } from '../lib/projects'
 import './WorkPage.css'
 
@@ -7,6 +7,8 @@ const BASE = import.meta.env.BASE_URL || '/'
 
 
 export default function WorkPage() {
+  const location = useLocation()
+
   useEffect(() => {
     window.scrollTo(0, 0)
     const obs = new IntersectionObserver(
@@ -24,10 +26,10 @@ export default function WorkPage() {
         <h1 className="display work-title">Selected <em>work</em>.</h1>
         <div className="work-head-row">
           <p className="work-intro">
-            Eight products across enterprise, fintech, healthcare, aviation,
-            travel and edtech, plus the AI-assisted workflow I use to design
-            and build them. Each case study focuses on the decisions that
-            changed the outcome, not the process theatre around them.
+            Nine projects across enterprise, fintech, healthcare, aviation,
+            travel and edtech, including the AI-assisted workflow I use to
+            design and build them. Each case study focuses on the decisions
+            that changed the outcome, not the process theatre around them.
           </p>
           <dl className="work-stats">
             <div><dt>Projects</dt><dd>{String(projects.length).padStart(2, '0')}</dd></div>
@@ -42,6 +44,7 @@ export default function WorkPage() {
           {projects.map((p, i) => (
             <Link
               to={p.path}
+              state={{ backgroundLocation: location }}
               className="project-card reveal"
               key={p.id}
               id={p.id}

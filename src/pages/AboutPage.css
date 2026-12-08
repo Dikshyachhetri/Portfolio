@@ -23,20 +23,57 @@
 .about-portrait-frame {
   position: relative;
   padding: 10px;
-  background: var(--paper-2);
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
+  border-radius: 22px;
+  background: #FFFDF8;
+  box-shadow:
+    0 6px 0 rgba(63, 77, 20, .12),
+    0 26px 46px -38px rgba(47, 61, 10, .42);
+  transition: transform 600ms var(--ease), box-shadow 600ms var(--ease);
 }
-.about-portrait-frame::before {
-  content: '';
+.about-portrait-frame:hover {
+  transform: translateY(-4px) rotate(-.5deg);
+  box-shadow:
+    0 9px 0 rgba(63, 77, 20, .10),
+    0 32px 50px -38px rgba(47, 61, 10, .38);
+}
+.about-portrait-studs {
   position: absolute;
-  inset: 22px -22px -22px 22px;
-  border: 1px solid var(--line);
-  z-index: -1;
+  top: -8px;
+  left: 24px;
+  display: flex;
+  gap: 8px;
+}
+.about-portrait-studs i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--marigold);
+  box-shadow: 0 1px 0 #C27A0A;
+}
+.about-portrait-hi {
+  position: absolute;
+  top: -18px;
+  right: -16px;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 1.5px solid rgba(63, 77, 20, .14);
+  border-radius: 50%;
+  background: var(--marigold);
+  color: var(--ink);
+  font-family: var(--font-editorial);
+  font-size: 21px;
+  font-style: italic;
+  transform: rotate(7deg);
+  box-shadow: 0 3px 0 #C27A0A;
 }
 .about-portrait img {
   display: block;
   width: 100%;
   height: auto;
+  border-radius: 14px;
   user-select: none;
 }
 .about-portrait figcaption {
@@ -68,15 +105,32 @@
 .about-facts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 48px;
-  padding-top: 28px;
-  border-top: 1px solid var(--line);
+  gap: 14px;
+  margin-top: 44px;
 }
+.about-facts div {
+  position: relative;
+  padding: 18px 16px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: #FFFDF8;
+  box-shadow: 0 3px 0 rgba(63, 77, 20, .10);
+}
+.about-facts div::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 12px;
+  width: calc(100% - 24px);
+  height: 6px;
+  background: radial-gradient(circle, var(--tone) 2.5px, transparent 2.8px) 0 0 / 14px 12px repeat-x;
+}
+.about-facts div:nth-child(1) { --tone: var(--marigold) }
+.about-facts div:nth-child(2) { --tone: var(--brick-blue) }
 .about-facts dt {
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: .16em;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--faint);
   margin-bottom: 7px;

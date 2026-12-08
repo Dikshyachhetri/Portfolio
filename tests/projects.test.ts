@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { projects } from '../src/lib/projects'
+import { featuredProjects, projects, projectThumbs } from '../src/lib/projects'
 
 const root = process.cwd()
 const appSource = readFileSync(resolve(root, 'src/App.tsx'), 'utf8')
@@ -27,6 +27,25 @@ describe('project list', () => {
     const file = resolve(root, 'public/project-cards', card)
     expect(existsSync(file), `missing card ${card}`).toBe(true)
     expect(statSync(file).size, `${card} looks empty`).toBeGreaterThan(10_000)
+  })
+
+  it('features a unique subset for the home index', () => {
+    const ids = featuredProjects.map((p) => p.id)
+    expect(ids.length).toBe(6)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const project of featuredProjects) {
+      expect(project.tags.length, `${project.id} needs tags`).toBeGreaterThan(0)
+      expect(project.blurb.length, `${project.id} needs a blurb`).toBeGreaterThan(10)
+      expect(project.outcome.length, `${project.id} needs an outcome`).toBeGreaterThan(3)
+    }
+  })
+
+  it.each(projects)('$title: home thumbnail exists', ({ id }) => {
+    const thumb = projectThumbs[id]
+    expect(thumb, `no thumbnail mapping for ${id}`).toBeTruthy()
+    const file = resolve(root, 'public/project-cards/thumbs', thumb)
+    expect(existsSync(file), `missing thumbnail ${thumb}`).toBe(true)
+    expect(statSync(file).size, `${thumb} looks empty`).toBeGreaterThan(10_000)
   })
 
   it.each(projects)('$title: route and page exist', ({ path }) => {

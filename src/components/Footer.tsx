@@ -5,16 +5,9 @@ function BandFooter() {
   return (
     <footer role="contentinfo" className="footer-band">
       <div className="fb-inner">
-        <div className="fb-top">
-          <span className="fb-status">
-            <span className="status-dot" aria-hidden="true" />
-            Open to work
-          </span>
-        </div>
-
         <div className="fb-main">
           <a className="fb-cta" href={GMAIL_COMPOSE_URL} target="_blank" rel="noopener noreferrer">
-            Let&rsquo;s work<br /><em>together.</em>
+            Let&rsquo;s build<br /><em>something.</em>
           </a>
 
           <div className="fb-side">
@@ -38,7 +31,7 @@ function BandFooter() {
 
         <div className="fb-meta">
           <span>&copy; {new Date().getFullYear()} Dikshya BC</span>
-          <span>UI/UX Designer</span>
+          <span>Product / UI/UX Designer</span>
         </div>
       </div>
     </footer>
